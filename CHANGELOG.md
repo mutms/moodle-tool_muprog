@@ -44,6 +44,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - custom field data context not updated when moving programs
 - editing of self allocation settings always enabled sign-ups
 - pending external database synchronisation check was inverted
+- external database allocation failed in tenant programs and when the query returned an invalid user id
 - minimum prerequisites and minimum points of sets were not validated
 - editing of set and attendance names could damage multilang names
 - evidence upload accepted a missing completion date column
