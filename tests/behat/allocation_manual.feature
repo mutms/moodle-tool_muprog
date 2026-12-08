@@ -308,6 +308,7 @@ Feature: Manual program allocation tests
     And the following muform fields match:
       | column_0 | username |
     And I press "Cancel"
+    And I click on "Yes" "button" in the "Confirm" "dialogue"
     And I should not see "Student 1"
 
     When I click on "Upload allocations" action from "Users actions" dropdown
