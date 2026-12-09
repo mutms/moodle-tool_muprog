@@ -347,7 +347,7 @@ final class allocation {
         $params = [];
         $programselect = '';
         if ($programid) {
-            $programselect = "AND pi.programid = :programid";
+            $programselect = "AND pg.programid = :programid";
             $params['programid'] = $programid;
         }
         $sql = "SELECT pg.id, pg.groupid

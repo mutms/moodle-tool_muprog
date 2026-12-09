@@ -2657,5 +2657,11 @@ final class allocation_test extends \advanced_testcase {
         delete_course($course1, false);
         $program3 = program::update_general((object)['id' => $program3->id, 'creategroups' => 1]);
         program::delete($program3->id);
+
+        $this->assertCount(1, $DB->get_records('tool_muprog_group', ['programid' => $program1->id]));
+        $DB->delete_records('tool_muprog_item', ['id' => $item1x2->get_id()]);
+        \tool_muprog\local\allocation::fix_enrol_instances($program1->id);
+        $this->assertCount(0, $DB->get_records('tool_muprog_group', ['programid' => $program1->id]));
+        $this->assertCount(0, $DB->get_records('groups', ['courseid' => $course2->id]));
     }
 }

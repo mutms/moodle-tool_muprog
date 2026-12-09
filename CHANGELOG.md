@@ -51,6 +51,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- program course groups were not deleted when program content was fixed for a single program
 - external database sync requests were dropped while another sync was running
 - updating of orphaned program items and adding of items to orphaned sets failed with a fatal error
 - cohort allocation sync failed when cohorts contained unconfirmed or deleted users
