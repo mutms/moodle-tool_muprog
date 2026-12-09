@@ -41,6 +41,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 ### Security
 
 - low severity missing capability checks in program content management
+- low severity missing access checks in program upload
 
 ### Fixed
 
