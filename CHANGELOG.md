@@ -6,7 +6,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ## [Unreleased](https://github.com/mutms/moodle-tool_muprog/compare/v4.5.17.01...MOODLE_405_STABLE)
 
-- No changes
+### Security
+
+- low severity missing capability checks in program content management
 
 ## [v4.5.17.01](https://github.com/mutms/moodle-tool_muprog/compare/v4.5.16.01...v4.5.17.01) - 2026-12-04
 
