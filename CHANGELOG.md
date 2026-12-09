@@ -38,6 +38,10 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - allocation and completion evidence uploads are wizards that accept pasted data and show a dry run,
   rows with problems block the upload unless they are skipped
 
+### Security
+
+- low severity missing capability checks in program content management
+
 ### Fixed
 
 - use of _tool/muprog:deallocate_ capability when deleting program allocations
