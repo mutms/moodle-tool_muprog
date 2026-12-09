@@ -45,6 +45,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - low severity privacy export of program data contained information about other users
 - medium severity XSS in program approval notifications
 - low severity XSS in program import confirmations
+- low severity information disclosure in user program page
 
 ### Fixed
 
