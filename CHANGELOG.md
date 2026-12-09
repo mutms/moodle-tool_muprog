@@ -46,6 +46,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - medium severity XSS in program approval notifications
 - low severity XSS in program import confirmations
 - low severity information disclosure in user program page
+- low severity tenant isolation issue in program cohort allocation
 
 ### Fixed
 
