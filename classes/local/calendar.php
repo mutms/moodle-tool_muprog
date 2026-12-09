@@ -136,6 +136,8 @@ final class calendar {
                         'instance' => $allocation->id,
                         'type' => CALENDAR_EVENT_TYPE_ACTION,
                         'timestart' => $time,
+                        // Action events are listed in the timeline block by timesort.
+                        'timesort' => $time,
                         'timeduration' => 0,
                         'visible' => 1,
                     ];
@@ -153,6 +155,9 @@ final class calendar {
                     }
                     if ($event->timestart != $time) {
                         $data['timestart'] = $time;
+                    }
+                    if ($event->timesort != $time) {
+                        $data['timesort'] = $time;
                     }
 
                     if ($data) {
@@ -240,6 +245,9 @@ final class calendar {
                            OR (es.timestart <> pa.timestart OR es.id IS NULL)
                            OR ((ed.timestart <> pa.timedue) OR (ed.id IS NULL AND pa.timedue IS NOT NULL) OR (ed.id IS NOT NULL AND pa.timedue IS NULL))
                            OR ((ee.timestart <> pa.timeend) OR (ee.id IS NULL AND pa.timeend IS NOT NULL) OR (ee.id IS NOT NULL AND pa.timeend IS NULL))
+                           OR (es.id IS NOT NULL AND (es.timesort IS NULL OR es.timesort <> es.timestart))
+                           OR (ed.id IS NOT NULL AND (ed.timesort IS NULL OR ed.timesort <> ed.timestart))
+                           OR (ee.id IS NOT NULL AND (ee.timesort IS NULL OR ee.timesort <> ee.timestart))
                        )
                        $programselect
               ORDER BY p.id ASC, pa.id ASC";

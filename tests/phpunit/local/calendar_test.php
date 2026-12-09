@@ -87,6 +87,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)$now, $event->timestart);
+        $this->assertSame((string)$now, $event->timesort);
         $this->assertSame("$program1->fullname starts", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -104,6 +105,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now - 100), $event->timestart);
+        $this->assertSame((string)($now - 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -118,6 +120,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 200), $event->timestart);
+        $this->assertSame((string)($now + 200), $event->timesort);
         $this->assertSame("$program2->fullname is due", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -132,6 +135,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 300), $event->timestart);
+        $this->assertSame((string)($now + 300), $event->timesort);
         $this->assertSame("$program2->fullname ends", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -158,6 +162,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 100), $event->timestart);
+        $this->assertSame((string)($now + 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -172,6 +177,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 1000), $event->timestart);
+        $this->assertSame((string)($now + 1000), $event->timesort);
         $this->assertSame("$program2->fullname is due", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -186,6 +192,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 2000), $event->timestart);
+        $this->assertSame((string)($now + 2000), $event->timesort);
         $this->assertSame("$program2->fullname ends", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -207,6 +214,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now - 100), $event->timestart);
+        $this->assertSame((string)($now - 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -225,6 +233,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now - 100), $event->timestart);
+        $this->assertSame((string)($now - 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -311,6 +320,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now - 100), $event->timestart);
+        $this->assertSame((string)($now - 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -325,6 +335,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now - 100), $event->timestart);
+        $this->assertSame((string)($now - 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -342,6 +353,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now), $event->timestart);
+        $this->assertSame((string)($now), $event->timesort);
         $this->assertSame("$program1->fullname starts", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -356,6 +368,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 200), $event->timestart);
+        $this->assertSame((string)($now + 200), $event->timesort);
         $this->assertSame("$program1->fullname is due", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -370,6 +383,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 300), $event->timestart);
+        $this->assertSame((string)($now + 300), $event->timesort);
         $this->assertSame("$program1->fullname ends", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -384,6 +398,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now - 100), $event->timestart);
+        $this->assertSame((string)($now - 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -398,6 +413,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now - 100), $event->timestart);
+        $this->assertSame((string)($now - 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -417,6 +433,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 100), $event->timestart);
+        $this->assertSame((string)($now + 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -436,6 +453,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 100), $event->timestart);
+        $this->assertSame((string)($now + 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -450,6 +468,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 200), $event->timestart);
+        $this->assertSame((string)($now + 200), $event->timesort);
         $this->assertSame("$program2->fullname is due", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -469,6 +488,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 100), $event->timestart);
+        $this->assertSame((string)($now + 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -483,6 +503,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 300), $event->timestart);
+        $this->assertSame((string)($now + 300), $event->timesort);
         $this->assertSame("$program2->fullname is due", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -507,6 +528,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 100), $event->timestart);
+        $this->assertSame((string)($now + 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -521,6 +543,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 200), $event->timestart);
+        $this->assertSame((string)($now + 200), $event->timesort);
         $this->assertSame("$program2->fullname ends", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -540,6 +563,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 100), $event->timestart);
+        $this->assertSame((string)($now + 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -554,6 +578,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 300), $event->timestart);
+        $this->assertSame((string)($now + 300), $event->timesort);
         $this->assertSame("$program2->fullname ends", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -581,6 +606,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 100), $event->timestart);
+        $this->assertSame((string)($now + 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -598,6 +624,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 100), $event->timestart);
+        $this->assertSame((string)($now + 100), $event->timesort);
         $this->assertSame("$newprogram2->fullname starts", $event->name);
         $this->assertSame($newprogram2->description, $event->description);
         $this->assertSame($newprogram2->descriptionformat, $event->format);
@@ -620,6 +647,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 100), $event->timestart);
+        $this->assertSame((string)($now + 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -632,6 +660,37 @@ final class calendar_test extends \advanced_testcase {
         $DB->update_record('tool_muprog_allocation', $allocation2x1);
         \tool_muprog\local\calendar::fix_program_events(null);
         $this->assertCount(0, $DB->get_records('event', ['component' => 'tool_muprog']));
+    }
+
+    public function test_fix_program_events_timesort(): void {
+        global $DB;
+
+        /** @var \tool_muprog_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $user1 = $this->getDataGenerator()->create_user();
+        $program1 = $generator->create_program(['sources' => ['manual' => []]]);
+        $source1 = $DB->get_record('tool_muprog_source', ['programid' => $program1->id, 'type' => 'manual'], '*', MUST_EXIST);
+
+        $now = time();
+        $dates = [
+            'timestart' => $now,
+            'timedue' => $now + 200,
+            'timeend' => $now + 300,
+        ];
+        manual::allocate_users($program1->id, $source1->id, [$user1->id], $dates);
+        $this->assertCount(3, $DB->get_records('event', ['component' => 'tool_muprog']));
+
+        // Events created before timeline support have no timesort.
+        $DB->set_field('event', 'timesort', null, ['component' => 'tool_muprog']);
+        $this->assertCount(3, $DB->get_records('event', ['component' => 'tool_muprog', 'timesort' => null]));
+
+        \tool_muprog\local\calendar::fix_program_events(null);
+        $events = $DB->get_records('event', ['component' => 'tool_muprog']);
+        $this->assertCount(3, $events);
+        foreach ($events as $event) {
+            $this->assertSame($event->timestart, $event->timesort);
+        }
     }
 
     public function test_delete_allocation_events(): void {
@@ -836,6 +895,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now), $event->timestart);
+        $this->assertSame((string)($now), $event->timesort);
         $this->assertSame("$program1->fullname starts", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -858,6 +918,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now), $event->timestart);
+        $this->assertSame((string)($now), $event->timesort);
         $this->assertSame("$program1->fullname starts", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -901,6 +962,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now), $event->timestart);
+        $this->assertSame((string)($now), $event->timesort);
         $this->assertSame("$program1->fullname starts", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -915,6 +977,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 200), $event->timestart);
+        $this->assertSame((string)($now + 200), $event->timesort);
         $this->assertSame("$program1->fullname is due", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -929,6 +992,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 300), $event->timestart);
+        $this->assertSame((string)($now + 300), $event->timesort);
         $this->assertSame("$program1->fullname ends", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -984,6 +1048,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now), $event->timestart);
+        $this->assertSame((string)($now), $event->timesort);
         $this->assertSame("$program1->fullname starts", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -998,6 +1063,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 200), $event->timestart);
+        $this->assertSame((string)($now + 200), $event->timesort);
         $this->assertSame("$program1->fullname is due", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -1012,6 +1078,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now + 300), $event->timestart);
+        $this->assertSame((string)($now + 300), $event->timesort);
         $this->assertSame("$program1->fullname ends", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -1026,6 +1093,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now - 100), $event->timestart);
+        $this->assertSame((string)($now - 100), $event->timesort);
         $this->assertSame("$program2->fullname starts", $event->name);
         $this->assertSame($program2->description, $event->description);
         $this->assertSame($program2->descriptionformat, $event->format);
@@ -1068,6 +1136,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now), $event->timestart);
+        $this->assertSame((string)($now), $event->timesort);
         $this->assertSame("$program1->fullname starts", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -1085,6 +1154,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now - 100), $event->timestart);
+        $this->assertSame((string)($now - 100), $event->timesort);
         $this->assertSame("$program1->fullname starts", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -1127,6 +1197,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now), $event->timestart);
+        $this->assertSame((string)($now), $event->timesort);
         $this->assertSame("$program1->fullname starts", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);
@@ -1177,6 +1248,7 @@ final class calendar_test extends \advanced_testcase {
             MUST_EXIST
         );
         $this->assertSame((string)($now), $event->timestart);
+        $this->assertSame((string)($now), $event->timesort);
         $this->assertSame("$program1->fullname starts", $event->name);
         $this->assertSame($program1->description, $event->description);
         $this->assertSame($program1->descriptionformat, $event->format);

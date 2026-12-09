@@ -16,6 +16,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - configurable time before due date in "Program due date soon" notification, the default is 3 days
 - configurable time before end date in "Program end date soon" notification, the default is 3 days
 - "Last warning before program end" notification with configurable time before end date, the default is 1 day
+- program start, due and end events are listed in the timeline block (requires Moodle with MDL-90631 fix)
 
 ### Changed
 
