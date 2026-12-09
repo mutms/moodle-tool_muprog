@@ -89,7 +89,7 @@ final class notification_manager extends \tool_mulib\local\notification\manager 
     public static function get_instance_context(int $instanceid, int $strictness = MUST_EXIST): ?\context {
         global $DB;
 
-        $program = $DB->get_record('tool_muprog_program', ['id' => $instanceid], '*', MUST_EXIST);
+        $program = $DB->get_record('tool_muprog_program', ['id' => $instanceid], '*', $strictness);
         if (!$program) {
             return null;
         }
