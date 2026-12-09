@@ -29,6 +29,9 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class extdb_sync extends \core\task\adhoc_task {
+    /** @var int delay before retrying of sync request when another sync is running */
+    public const RETRY_DELAY = 60 * 5;
+
     /**
      * Constructor.
      *
@@ -76,18 +79,24 @@ final class extdb_sync extends \core\task\adhoc_task {
             return;
         }
 
-        // Reset the flag for requesting of sync.
-        $DB->set_field('tool_muprog_source', 'auxint3', null, ['id' => $source->id]);
-
         if ($source->auxint3 + DAYSECS < time()) {
             // The request is a day old, ignore it.
+            $DB->set_field('tool_muprog_source', 'auxint3', null, ['id' => $source->id]);
             return;
         }
 
         if ($source->auxint4 + extdb::ADHOC_SYNC_TIMEOUT > time()) {
-            // Let's wait for another task to complete.
+            // Another sync is running, keep the request and try again later.
+            $task = new self();
+            $task->set_component('tool_muprog');
+            $task->set_custom_data($oldsource);
+            $task->set_next_run_time(time() + self::RETRY_DELAY);
+            \core\task\manager::queue_adhoc_task($task, false);
             return;
         }
+
+        // Reset the flag for requesting of sync.
+        $DB->set_field('tool_muprog_source', 'auxint3', null, ['id' => $source->id]);
 
         try {
             $DB->set_field('tool_muprog_source', 'auxint4', time(), ['id' => $source->id]);

@@ -120,14 +120,27 @@ final class extdb_sync_test extends \advanced_testcase {
 
         $DB->delete_records('tool_muprog_allocation', []);
         $task = \tool_muprog\task\extdb_sync::create_from_source($source1);
+        $requested = $DB->get_field('tool_muprog_source', 'auxint3', ['id' => $source1->id]);
         $recentpending = (string)(time() - 10);
         $DB->set_field('tool_muprog_source', 'auxint4', $recentpending, ['id' => $source1->id]);
+        $DB->delete_records('task_adhoc', ['classname' => '\\tool_muprog\\task\\extdb_sync']);
         $task->execute();
         $source1 = $DB->get_record('tool_muprog_source', ['id' => $source1->id]);
-        $this->assertSame(null, $source1->auxint3);
+        $this->assertSame($requested, $source1->auxint3);
         $this->assertSame($recentpending, $source1->auxint4);
         $allocations = $DB->get_records('tool_muprog_allocation', ['sourceid' => $source1->id], 'userid ASC');
         $this->assertCount(0, $allocations);
+        $retries = \core\task\manager::get_adhoc_tasks(\tool_muprog\task\extdb_sync::class);
+        $this->assertCount(1, $retries);
+        $retry = reset($retries);
+        $this->assertGreaterThan(time(), $retry->get_next_run_time());
+        $this->assertEquals($source1->auxint3, $retry->get_custom_data()->auxint3);
+        $DB->set_field('tool_muprog_source', 'auxint4', null, ['id' => $source1->id]);
+        $retry->execute();
+        $source1 = $DB->get_record('tool_muprog_source', ['id' => $source1->id]);
+        $this->assertNull($source1->auxint3);
+        $allocations = $DB->get_records('tool_muprog_allocation', ['sourceid' => $source1->id], 'userid ASC');
+        $this->assertCount(1, $allocations);
 
         $DB->delete_records('tool_muprog_allocation', []);
         $task = \tool_muprog\task\extdb_sync::create_from_source($source1);

@@ -110,7 +110,7 @@ final class extdb extends base {
             // Prevent deleting if allocation not archived.
             return false;
         }
-        return parent::is_allocation_restore_possible($program, $source, $allocation);
+        return parent::is_allocation_delete_possible($program, $source, $allocation);
     }
 
     #[\Override]

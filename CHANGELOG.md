@@ -51,6 +51,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- external database sync requests were dropped while another sync was running
 - updating of orphaned program items and adding of items to orphaned sets failed with a fatal error
 - cohort allocation sync failed when cohorts contained unconfirmed or deleted users
 - allocation window was ignored when allocating users after completion of another program and in external database sync, the window end time was inclusive in manual, self and approval allocations
