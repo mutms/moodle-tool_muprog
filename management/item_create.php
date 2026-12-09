@@ -57,6 +57,10 @@ $returnurl = new url('/admin/tool/muprog/management/program_content.php', ['id' 
 $top = program::load_content($program->id);
 $parent = $top->find_item($parentrecord->id);
 
+if (!$parent) {
+    // Items cannot be added to orphaned sets.
+    redirect($returnurl);
+}
 if ($parent::get_type() !== 'set' && $parent::get_type() !== 'top') {
     throw new \core\exception\invalid_parameter_exception('parent must be a set');
 }

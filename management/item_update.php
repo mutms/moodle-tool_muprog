@@ -62,6 +62,10 @@ $returnurl = new url('/admin/tool/muprog/management/program_content.php', ['id' 
 $top = program::load_content($program->id);
 /** @var set|course|attendance|credits $item */
 $item = $top->find_item($record->id);
+if (!$item) {
+    // Orphaned items cannot be updated, they can be only deleted.
+    redirect($returnurl);
+}
 
 $type = $item::get_type();
 if ($type === 'set' || $type === 'top') {

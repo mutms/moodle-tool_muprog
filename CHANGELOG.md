@@ -51,6 +51,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- updating of orphaned program items and adding of items to orphaned sets failed with a fatal error
 - cohort allocation sync failed when cohorts contained unconfirmed or deleted users
 - allocation window was ignored when allocating users after completion of another program and in external database sync, the window end time was inclusive in manual, self and approval allocations
 - self allocation status counted only self-allocated users, the user limit applies to all program allocations
