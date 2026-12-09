@@ -343,6 +343,9 @@ $string['plugindisabled'] = 'Program enrolment plugin is disabled, programs will
 [Enable plugin now]({$a->url})';
 $string['pluginname'] = 'Programs';
 $string['pluginname_desc'] = 'Programs are designed to allow creation of course sets.';
+$string['privacy:favourites'] = 'Favourite programs';
+$string['privacy:metadata:core_customfield'] = 'Allocation custom field values';
+$string['privacy:metadata:core_favourites'] = 'Programs marked as favourite';
 $string['privacy:metadata:field:allocationid'] = 'Program allocation id';
 $string['privacy:metadata:field:archived'] = 'Is the record archived';
 $string['privacy:metadata:field:createdby'] = 'Evidence created by';

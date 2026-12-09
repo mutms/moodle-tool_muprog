@@ -135,6 +135,9 @@ class provider implements
             'privacy:metadata:table:tool_muprog_request'
         );
 
+        $collection->add_subsystem_link('core_favourites', [], 'privacy:metadata:core_favourites');
+        $collection->add_subsystem_link('core_customfield', [], 'privacy:metadata:core_customfield');
+
         return $collection;
     }
 
@@ -156,6 +159,17 @@ class provider implements
         $contextlist = new contextlist();
         $contextlist->add_from_sql($sql, $params);
 
+        $sql = "SELECT ctx.id
+                  FROM {tool_muprog_program} p
+                  JOIN {tool_muprog_source} s ON s.programid = p.id
+                  JOIN {tool_muprog_request} pr ON pr.sourceid = s.id
+                  JOIN {context} ctx ON p.contextid = ctx.id
+                  JOIN {user} u ON u.id = pr.userid AND u.deleted = 0
+                 WHERE u.id = :userid";
+        $contextlist->add_from_sql($sql, $params);
+
+        \core_favourites\privacy\provider::add_contexts_for_userid($contextlist, $userid, 'tool_muprog', 'programs');
+
         return $contextlist;
     }
 
@@ -176,6 +190,17 @@ class provider implements
         $params = ['contextid' => $context->id];
 
         $userlist->add_from_sql('id', $sql, $params);
+
+        $sql = "SELECT u.id
+                  FROM {tool_muprog_program} p
+                  JOIN {tool_muprog_source} s ON s.programid = p.id
+                  JOIN {tool_muprog_request} pr ON pr.sourceid = s.id
+                  JOIN {context} ctx ON p.contextid = ctx.id
+                  JOIN {user} u ON u.id = pr.userid AND u.deleted = 0
+                 WHERE ctx.id = :contextid";
+        $userlist->add_from_sql('id', $sql, $params);
+
+        \core_favourites\privacy\provider::add_userids_for_context($userlist, 'programs');
     }
 
     /**
@@ -210,6 +235,7 @@ class provider implements
 
         $strallocation = get_string('programallocations', 'tool_muprog');
         $strprogramrequests = get_string('source_approval_requests', 'tool_muprog');
+        $handler = \tool_muprog\customfield\allocation_handler::create();
 
         $rs = $DB->get_recordset_sql($sql, $params);
         foreach ($rs as $allocation) {
@@ -281,6 +307,16 @@ class provider implements
             }
             $evidences->close();
 
+            $customfields = [];
+            foreach ($handler->get_instance_data($allocation->id, true) as $data) {
+                if ($data->get('id')) {
+                    $customfields[$data->get_field()->get('shortname')] = $data->export_value();
+                }
+            }
+            if ($customfields) {
+                $allocation->customfields = $customfields;
+            }
+
             $programcontext = \context::instance_by_id($allocation->contextid);
             unset($allocation->id, $allocation->contextid);
             writer::with_context($programcontext)->export_data(
@@ -296,9 +332,10 @@ class provider implements
                   JOIN {user} u ON u.id = pr.userid AND u.deleted = 0
                   JOIN {tool_muprog_source} ps ON pr.sourceid = ps.id
                   JOIN {tool_muprog_program} p ON ps.programid = p.id
-                 WHERE u.id = :userid
+                 WHERE u.id = :userid AND p.contextid {$contextsql}
               ORDER BY pr.id ASC";
         $params = ['userid' => $user->id];
+        $params += $contextparams;
 
         $requests = $DB->get_recordset_sql($sql, $params);
         foreach ($requests as $request) {
@@ -313,6 +350,31 @@ class provider implements
             );
         }
         $requests->close();
+
+        // Add favourite programs, they are stored in system context.
+        $syscontext = \context_system::instance();
+        if (in_array($syscontext->id, $contextlist->get_contextids())) {
+            $sql = "SELECT f.id, p.fullname, f.timecreated
+                      FROM {favourite} f
+                      JOIN {tool_muprog_program} p ON p.id = f.itemid
+                     WHERE f.component = 'tool_muprog' AND f.itemtype = 'programs'
+                           AND f.contextid = :contextid AND f.userid = :userid
+                  ORDER BY f.id ASC";
+            $favourites = $DB->get_records_sql($sql, ['contextid' => $syscontext->id, 'userid' => $user->id]);
+            if ($favourites) {
+                $data = [];
+                foreach ($favourites as $favourite) {
+                    $data[] = (object)[
+                        'program' => $favourite->fullname,
+                        'timecreated' => \core_privacy\local\request\transform::datetime($favourite->timecreated),
+                    ];
+                }
+                writer::with_context($syscontext)->export_data(
+                    [get_string('programs', 'tool_muprog'), get_string('privacy:favourites', 'tool_muprog')],
+                    (object)['favourites' => $data]
+                );
+            }
+        }
     }
 
     /**
@@ -343,12 +405,24 @@ class provider implements
             }
             /** @var \tool_muprog\local\source\base $sourceclass */
             $sourceclass = $allclasses[$source->type];
-            $sourceclass::allocation_delete($program, $source, $allocation);
+            $sourceclass::allocation_delete($program, $source, $allocation, true);
 
             $params = ['allocationid' => $allocation->id];
             $DB->delete_records('tool_muprog_cert_issue', $params);
         }
         $rs->close();
+
+        $sql = "SELECT pr.id
+                  FROM {tool_muprog_request} pr
+                  JOIN {tool_muprog_source} s ON s.id = pr.sourceid
+                  JOIN {tool_muprog_program} p ON p.id = s.programid
+                 WHERE p.contextid = :contextid";
+        $ids = $DB->get_fieldset_sql($sql, ['contextid' => $context->id]);
+        foreach (array_chunk($ids, 1000) as $chunk) {
+            $DB->delete_records_list('tool_muprog_request', 'id', $chunk);
+        }
+
+        \core_favourites\privacy\provider::delete_favourites_for_all_users($context, 'tool_muprog', 'programs');
     }
 
     /**
@@ -387,12 +461,26 @@ class provider implements
             }
             /** @var \tool_muprog\local\source\base $sourceclass */
             $sourceclass = $allclasses[$source->type];
-            $sourceclass::allocation_delete($program, $source, $allocation);
+            $sourceclass::allocation_delete($program, $source, $allocation, true);
 
             $params = ['allocationid' => $allocation->id];
             $DB->delete_records('tool_muprog_cert_issue', $params);
         }
         $rs->close();
+
+        $sql = "SELECT pr.id
+                  FROM {tool_muprog_request} pr
+                  JOIN {tool_muprog_source} s ON s.id = pr.sourceid
+                  JOIN {tool_muprog_program} p ON p.id = s.programid
+                 WHERE pr.userid = :userid AND p.contextid {$contextsql}";
+        $params = ['userid' => $user->id];
+        $params += $contextparams;
+        $ids = $DB->get_fieldset_sql($sql, $params);
+        foreach (array_chunk($ids, 1000) as $chunk) {
+            $DB->delete_records_list('tool_muprog_request', 'id', $chunk);
+        }
+
+        \core_favourites\privacy\provider::delete_favourites_for_user($contextlist, 'tool_muprog', 'programs');
     }
 
     /**
@@ -428,13 +516,25 @@ class provider implements
             }
             /** @var \tool_muprog\local\source\base $sourceclass */
             $sourceclass = $allclasses[$source->type];
-            $sourceclass::allocation_delete($program, $source, $allocation);
+            $sourceclass::allocation_delete($program, $source, $allocation, true);
 
             $params = ['allocationid' => $allocation->id];
             $DB->delete_records('tool_muprog_cert_issue', $params);
-            $params = ['userid' => $allocation->userid];
-            $DB->delete_records('tool_muprog_request', $params);
         }
         $rs->close();
+
+        $sql = "SELECT pr.id
+                  FROM {tool_muprog_request} pr
+                  JOIN {tool_muprog_source} s ON s.id = pr.sourceid
+                  JOIN {tool_muprog_program} p ON p.id = s.programid
+                 WHERE p.contextid = :contextid AND pr.userid {$usersql}";
+        $params = ['contextid' => $context->id];
+        $params += $userparams;
+        $ids = $DB->get_fieldset_sql($sql, $params);
+        foreach (array_chunk($ids, 1000) as $chunk) {
+            $DB->delete_records_list('tool_muprog_request', 'id', $chunk);
+        }
+
+        \core_favourites\privacy\provider::delete_favourites_for_userlist($userlist, 'programs');
     }
 }

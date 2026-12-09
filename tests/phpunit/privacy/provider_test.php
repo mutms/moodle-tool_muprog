@@ -388,4 +388,108 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         // The user data in systemcontext should not be deleted.
         $this->assertCount(0, $userlist2);
     }
+
+    /**
+     * Test requests, custom fields and favourites.
+     */
+    public function test_requests_customfields_favourites(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $syscontext = \context_system::instance();
+        $category = $this->getDataGenerator()->create_category();
+        $catcontext = \context_coursecat::instance($category->id);
+        /** @var \tool_muprog_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+        /** @var \core_customfield_generator $cfgenerator */
+        $cfgenerator = $this->getDataGenerator()->get_plugin_generator('core_customfield');
+        $acategory = $cfgenerator->create_category(['component' => 'tool_muprog', 'area' => 'allocation']);
+        $afield = $cfgenerator->create_field(['categoryid' => $acategory->get('id'), 'shortname' => 'af', 'type' => 'text']);
+
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $program1 = $generator->create_program(['contextid' => $syscontext->id, 'sources' => ['manual' => [], 'approval' => []]]);
+        $program2 = $generator->create_program(['contextid' => $catcontext->id, 'sources' => ['approval' => []]]);
+        $allocation1 = $generator->create_program_allocation(['programid' => $program1->id, 'userid' => $user1->id]);
+        $cfgenerator->add_instance_data($afield, $allocation1->id, 'some value');
+        $source2 = $DB->get_record('tool_muprog_source', ['programid' => $program2->id, 'type' => 'approval'], '*', MUST_EXIST);
+        foreach ([$user1, $user2] as $user) {
+            $DB->insert_record('tool_muprog_request', ['sourceid' => $source2->id, 'userid' => $user->id,
+                'timerequested' => time(), 'datajson' => '[]']);
+        }
+        $ufservice = \core_favourites\service_factory::get_service_for_user_context(\context_user::instance($user1->id));
+        $ufservice->create_favourite('tool_muprog', 'programs', $program2->id, $syscontext);
+
+        // User with request only is found.
+        $contextids = provider::get_contexts_for_userid($user2->id)->get_contextids();
+        $this->assertEquals([$catcontext->id], array_values($contextids));
+        $contextids = provider::get_contexts_for_userid($user1->id)->get_contextids();
+        sort($contextids);
+        $this->assertEquals([$syscontext->id, $catcontext->id], $contextids);
+        $userlist = new \core_privacy\local\request\userlist($catcontext, 'tool_muprog');
+        provider::get_users_in_context($userlist);
+        $this->assertEqualsCanonicalizing([$user1->id, $user2->id], $userlist->get_userids());
+        $userlist = new \core_privacy\local\request\userlist($syscontext, 'tool_muprog');
+        provider::get_users_in_context($userlist);
+        $this->assertEqualsCanonicalizing([$user1->id], $userlist->get_userids());
+
+        // Export.
+        provider::export_user_data(new approved_contextlist($user1, 'tool_muprog', [$syscontext->id, $catcontext->id]));
+        $strallocation = get_string('programallocations', 'tool_muprog');
+        $writer = writer::with_context($syscontext);
+        $data = $writer->get_data([$strallocation, $program1->fullname]);
+        $this->assertSame('some value', $data->allocation->customfields['af']);
+        $data = $writer->get_data([get_string('programs', 'tool_muprog'), get_string('privacy:favourites', 'tool_muprog')]);
+        $this->assertSame($program2->fullname, $data->favourites[0]->program);
+        $writer = writer::with_context($catcontext);
+        $data = $writer->get_data([$strallocation, $program2->fullname, get_string('source_approval_requests', 'tool_muprog')]);
+        $this->assertNotEmpty($data->request);
+
+        // Requests are exported only from approved contexts.
+        writer::reset();
+        provider::export_user_data(new approved_contextlist($user1, 'tool_muprog', [$syscontext->id]));
+        $writer = writer::with_context($catcontext);
+        $this->assertFalse($writer->has_any_data());
+
+        // Delete user data without notifications.
+        $sink = $this->redirectMessages();
+        provider::delete_data_for_user(new approved_contextlist($user1, 'tool_muprog', [$syscontext->id]));
+        $this->assertCount(0, $sink->get_messages());
+        $sink->close();
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['userid' => $user1->id]));
+        $this->assertFalse($DB->record_exists('customfield_data', ['fieldid' => $afield->get('id')]));
+        $this->assertFalse($DB->record_exists('favourite', ['userid' => $user1->id, 'component' => 'tool_muprog']));
+        $this->assertTrue($DB->record_exists('tool_muprog_request', ['userid' => $user1->id]));
+
+        provider::delete_data_for_user(new approved_contextlist($user1, 'tool_muprog', [$catcontext->id]));
+        $this->assertFalse($DB->record_exists('tool_muprog_request', ['userid' => $user1->id]));
+        $this->assertTrue($DB->record_exists('tool_muprog_request', ['userid' => $user2->id]));
+
+        // Delete users in context.
+        provider::delete_data_for_users(new approved_userlist($catcontext, 'tool_muprog', [$user2->id]));
+        $this->assertFalse($DB->record_exists('tool_muprog_request', ['userid' => $user2->id]));
+    }
+
+    /**
+     * Test deleting of all requests and favourites in context.
+     */
+    public function test_delete_data_for_all_users_in_context_requests_favourites(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $syscontext = \context_system::instance();
+        /** @var \tool_muprog_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+        $user1 = $this->getDataGenerator()->create_user();
+        $program1 = $generator->create_program(['contextid' => $syscontext->id, 'sources' => ['approval' => []]]);
+        $source1 = $DB->get_record('tool_muprog_source', ['programid' => $program1->id, 'type' => 'approval'], '*', MUST_EXIST);
+        $DB->insert_record('tool_muprog_request', ['sourceid' => $source1->id, 'userid' => $user1->id,
+            'timerequested' => time(), 'datajson' => '[]']);
+        $ufservice = \core_favourites\service_factory::get_service_for_user_context(\context_user::instance($user1->id));
+        $ufservice->create_favourite('tool_muprog', 'programs', $program1->id, $syscontext);
+
+        provider::delete_data_for_all_users_in_context($syscontext);
+        $this->assertFalse($DB->record_exists('tool_muprog_request', []));
+        $this->assertFalse($DB->record_exists('favourite', ['component' => 'tool_muprog']));
+    }
 }
