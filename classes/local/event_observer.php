@@ -37,7 +37,7 @@ class event_observer {
     public static function course_updated(\core\event\course_updated $event): void {
         global $DB;
 
-        if (!get_config('tool_muprog')) {
+        if (!get_config('tool_muprog', 'version')) {
             return;
         }
 
