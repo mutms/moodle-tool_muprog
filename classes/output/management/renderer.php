@@ -236,7 +236,12 @@ class renderer extends \plugin_renderer_base {
         }
         $movetargetsforname = null;
         if ($movetargetsfor) {
-            $movetargetsforname = $DB->get_field('tool_muprog_item', 'fullname', ['id' => $movetargetsfor]);
+            $movetargetsforname = $DB->get_field('tool_muprog_item', 'fullname', ['id' => $movetargetsfor, 'programid' => $program->id]);
+            if ($movetargetsforname === false) {
+                $movetargetsfor = null;
+            }
+        }
+        if ($movetargetsfor) {
             $movetargetsforname = format_string($movetargetsforname);
             $cancelmove = get_string('moveitemcancel', 'tool_muprog');
             $result .= $this->output->single_button($this->page->url, $cancelmove, 'get');

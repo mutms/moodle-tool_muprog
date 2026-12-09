@@ -66,3 +66,8 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - allocation custom field data was not deleted together with allocations, attendance was not deleted together with users
 - relative program due and end dates were calculated from allocation date instead of program start date
 - privacy provider did not process approval requests, allocation custom fields and favourite programs, deletion sent deallocation notifications
+- program content move page could show item names from other programs
+- approval of allocation requests did not check request and program status
+- program notification import accepted programs from other tenants
+- dates of self-allocations could be updated in archived programs and archived allocations
+- manual allocation web service allocated users outside of the allocation window and accepted invalid users

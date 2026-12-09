@@ -234,6 +234,30 @@ final class approval_test extends \advanced_testcase {
         $this->assertSame($source1a->id, $allocation->sourceid);
         $this->assertSame($user1->id, $allocation->userid);
         $this->assertFalse($DB->record_exists('tool_muprog_request', ['sourceid' => $source1a->id, 'userid' => $user1->id]));
+
+        $user3 = $this->getDataGenerator()->create_user();
+        $this->setUser($user3);
+        $request = \tool_muprog\local\source\approval::request($program1->id, $source1a->id);
+        $this->setUser($user2);
+
+        \tool_muprog\local\source\approval::reject_request($request->id, 'no');
+        $this->assertNull(\tool_muprog\local\source\approval::approve_request($request->id));
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user3->id]));
+        $DB->set_field('tool_muprog_request', 'timerejected', null, ['id' => $request->id]);
+        $DB->set_field('tool_muprog_request', 'rejectedby', null, ['id' => $request->id]);
+
+        $DB->set_field('tool_muprog_program', 'archived', 1, ['id' => $program1->id]);
+        $this->assertNull(\tool_muprog\local\source\approval::approve_request($request->id));
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user3->id]));
+        $DB->set_field('tool_muprog_program', 'archived', 0, ['id' => $program1->id]);
+
+        $DB->set_field('tool_muprog_program', 'draft', 1, ['id' => $program1->id]);
+        $this->assertNull(\tool_muprog\local\source\approval::approve_request($request->id));
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user3->id]));
+        $DB->set_field('tool_muprog_program', 'draft', 0, ['id' => $program1->id]);
+
+        $allocation = \tool_muprog\local\source\approval::approve_request($request->id);
+        $this->assertSame($user3->id, $allocation->userid);
     }
 
     public function test_reject_request(): void {

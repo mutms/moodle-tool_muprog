@@ -59,6 +59,10 @@ $returnurl = new core\url('/admin/tool/muprog/management/source_approval_request
 
 $handler = handler::from_request();
 
+if (!tool_muprog\local\source\approval::is_request_approvable($request, $program, $source, $user)) {
+    $handler->cancelled($returnurl);
+}
+
 $form = new \tool_muprog\local\form\source_approval_approve($currenturl, ['userfullname' => fullname($user)]);
 
 if ($form->is_cancelled()) {

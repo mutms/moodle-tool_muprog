@@ -20,6 +20,7 @@
 namespace tool_muprog\phpunit\muform\autocomplete;
 
 use tool_muprog\muform\autocomplete\notification_import_frominstance;
+use tool_mulib\local\mulib;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -124,5 +125,48 @@ final class notification_import_frominstance_test extends \advanced_testcase {
         $this->setUser($user3);
         $this->expectException(\core\exception\required_capability_exception::class);
         new notification_import_frominstance($program1->id);
+    }
+
+    public function test_labels_tenant(): void {
+        if (!mulib::is_mutenancy_available()) {
+            $this->markTestSkipped('tenant support not available');
+        }
+
+        \tool_mutenancy\local\tenancy::activate();
+
+        /** @var \tool_mutenancy_generator $tenantgenerator */
+        $tenantgenerator = $this->getDataGenerator()->get_plugin_generator('tool_mutenancy');
+        /** @var \tool_muprog_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $tenant1 = $tenantgenerator->create_tenant();
+        $tenant1catcontext = \context_coursecat::instance($tenant1->categoryid);
+        $tenant2 = $tenantgenerator->create_tenant();
+        $tenant2catcontext = \context_coursecat::instance($tenant2->categoryid);
+
+        $program0 = $generator->create_program(['fullname' => 'prg0']);
+        $generator->create_program_notification(['notificationtype' => 'allocation', 'programid' => $program0->id]);
+        $program1 = $generator->create_program(['fullname' => 'prg1', 'contextid' => $tenant1catcontext->id]);
+        $generator->create_program_notification(['notificationtype' => 'allocation', 'programid' => $program1->id]);
+        $program2 = $generator->create_program(['fullname' => 'prg2', 'contextid' => $tenant2catcontext->id]);
+        $generator->create_program_notification(['notificationtype' => 'allocation', 'programid' => $program2->id]);
+        $program3 = $generator->create_program(['fullname' => 'prg3', 'contextid' => $tenant1catcontext->id]);
+        $generator->create_program_notification(['notificationtype' => 'allocation', 'programid' => $program3->id]);
+
+        $this->setAdminUser();
+
+        $source = new notification_import_frominstance((int)$program0->id);
+        $value = (string)$program2->id;
+        $this->assertSame('prg2', $source->labels([$value])[$value] ?? null);
+
+        $source = new notification_import_frominstance((int)$program1->id);
+        $this->assertSame([(string)$program0->id => 'prg0', (string)$program3->id => 'prg3'], $source->search('', 50, []));
+        $value = (string)$program0->id;
+        $this->assertSame('prg0', $source->labels([$value])[$value] ?? null);
+        $value = (string)$program3->id;
+        $this->assertSame('prg3', $source->labels([$value])[$value] ?? null);
+        $value = (string)$program2->id;
+        $this->assertNull($source->labels([$value])[$value] ?? null);
+        $this->assertFalse(\tool_muprog\local\notification_manager::validate_import_frominstance($program1->id, $program2->id));
     }
 }

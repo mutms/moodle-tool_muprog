@@ -79,7 +79,7 @@ final class source_manual_allocate_users extends external_api {
      * @return array
      */
     public static function execute(int $programid, ?array $userids = null, ?array $cohortids = null, array $dateoverrides = []): array {
-        global $DB;
+        global $DB, $CFG;
         [
             'programid' => $programid,
             'userids' => $userids,
@@ -111,6 +111,9 @@ final class source_manual_allocate_users extends external_api {
         if ($program->draft) {
             throw new invalid_parameter_exception('Program is draft');
         }
+        if (!manual::is_allocation_possible($program, $source)) {
+            throw new invalid_parameter_exception('Program allocation is not possible');
+        }
 
         if (!manual::is_valid_dateoverrides($program, $dateoverrides)) {
             throw new invalid_parameter_exception('Invalid program allocation dates');
@@ -119,6 +122,10 @@ final class source_manual_allocate_users extends external_api {
         $useridstoallocate = [];
         if ($userids) {
             foreach ($userids as $userid) {
+                $user = $DB->get_record('user', ['id' => $userid, 'deleted' => 0, 'confirmed' => 1]);
+                if (!$user || isguestuser($user)) {
+                    throw new invalid_parameter_exception('Invalid user id: ' . $userid);
+                }
                 if ($DB->record_exists('tool_muprog_allocation', ['userid' => $userid, 'programid' => $program->id])) {
                     continue;
                 }
@@ -136,7 +143,11 @@ final class source_manual_allocate_users extends external_api {
                         ''
                     );
                 }
-                $cohrotuserids = $DB->get_fieldset_select('cohort_members', 'userid', "cohortid = ?", [$cohort->id]);
+                $sql = "SELECT u.id
+                          FROM {user} u
+                          JOIN {cohort_members} cm ON cm.userid = u.id
+                         WHERE cm.cohortid = :cohortid AND u.deleted = 0 AND u.confirmed = 1 AND u.id <> :guestid";
+                $cohrotuserids = $DB->get_fieldset_sql($sql, ['cohortid' => $cohort->id, 'guestid' => $CFG->siteguest]);
                 foreach ($cohrotuserids as $userid) {
                     if ($DB->record_exists('tool_muprog_allocation', ['userid' => $userid, 'programid' => $program->id])) {
                         continue;

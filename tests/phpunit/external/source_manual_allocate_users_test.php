@@ -151,6 +151,63 @@ final class source_manual_allocate_users_test extends \advanced_testcase {
         }
     }
 
+    public function test_execute_invalid(): void {
+        global $DB;
+        /** @var \tool_muprog_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $generator->create_program(['sources' => ['manual' => []]]);
+
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $user3 = $this->getDataGenerator()->create_user(['confirmed' => 0]);
+        $user4 = $this->getDataGenerator()->create_user();
+        delete_user($user4);
+        $user5 = $this->getDataGenerator()->create_user();
+        $user6 = $this->getDataGenerator()->create_user(['confirmed' => 0]);
+        $guest = guest_user();
+
+        $cohort1 = $this->getDataGenerator()->create_cohort();
+        \cohort_add_member($cohort1->id, $user5->id);
+        \cohort_add_member($cohort1->id, $user6->id);
+        \cohort_add_member($cohort1->id, $guest->id);
+
+        $this->setAdminUser();
+
+        foreach ([$user3->id, $user4->id, $guest->id, -1] as $userid) {
+            try {
+                source_manual_allocate_users::execute($program1->id, [$user1->id, $userid]);
+                $this->fail('Exception expected');
+            } catch (\moodle_exception $ex) {
+                $this->assertInstanceOf(\invalid_parameter_exception::class, $ex);
+                $this->assertSame('Invalid user id: ' . $userid, $ex->debuginfo);
+            }
+            $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id]));
+        }
+
+        $results = source_manual_allocate_users::execute($program1->id, [], [$cohort1->id]);
+        $this->assertSame([$user5->id], $results);
+
+        $DB->set_field('tool_muprog_program', 'timeallocationend', time() - 10, ['id' => $program1->id]);
+        try {
+            source_manual_allocate_users::execute($program1->id, [$user2->id]);
+            $this->fail('Exception expected');
+        } catch (\moodle_exception $ex) {
+            $this->assertInstanceOf(\invalid_parameter_exception::class, $ex);
+            $this->assertSame('Program allocation is not possible', $ex->debuginfo);
+        }
+        $DB->set_field('tool_muprog_program', 'timeallocationend', null, ['id' => $program1->id]);
+        $DB->set_field('tool_muprog_program', 'timeallocationstart', time() + 100, ['id' => $program1->id]);
+        try {
+            source_manual_allocate_users::execute($program1->id, [$user2->id]);
+            $this->fail('Exception expected');
+        } catch (\moodle_exception $ex) {
+            $this->assertInstanceOf(\invalid_parameter_exception::class, $ex);
+            $this->assertSame('Program allocation is not possible', $ex->debuginfo);
+        }
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user2->id]));
+    }
+
     public function test_execute_tenants(): void {
         global $DB;
         if (!mulib::is_mutenancy_available()) {

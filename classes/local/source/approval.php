@@ -274,6 +274,41 @@ final class approval extends base {
     }
 
     /**
+     * Can the allocation request be approved?
+     *
+     * @param stdClass $request
+     * @param stdClass $program
+     * @param stdClass $source
+     * @param stdClass $user
+     * @return bool
+     */
+    public static function is_request_approvable(stdClass $request, stdClass $program, stdClass $source, stdClass $user): bool {
+        global $DB;
+
+        if (
+            $source->type !== static::get_type()
+            || $request->sourceid != $source->id
+            || $source->programid != $program->id
+            || $request->userid != $user->id
+        ) {
+            throw new \coding_exception('invalid parameters');
+        }
+        if ($request->timerejected) {
+            return false;
+        }
+        if ($program->archived || $program->draft) {
+            return false;
+        }
+        if ($user->deleted) {
+            return false;
+        }
+        if ($DB->record_exists('tool_muprog_allocation', ['programid' => $program->id, 'userid' => $user->id])) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * Approve student allocation request.
      *
      * @param int $requestid
@@ -287,7 +322,7 @@ final class approval extends base {
         $source = $DB->get_record('tool_muprog_source', ['id' => $request->sourceid], '*', MUST_EXIST);
         $program = $DB->get_record('tool_muprog_program', ['id' => $source->programid], '*', MUST_EXIST);
 
-        if ($DB->record_exists('tool_muprog_allocation', ['programid' => $program->id, 'userid' => $user->id])) {
+        if (!self::is_request_approvable($request, $program, $source, $user)) {
             return null;
         }
 

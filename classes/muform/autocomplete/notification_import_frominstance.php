@@ -115,6 +115,12 @@ final class notification_import_frominstance extends \tool_mulib\muform\autocomp
         if (!has_capability('tool/muprog:clone', $programcontext)) {
             return null;
         }
+        if (mulib::is_mutenancy_active()) {
+            $context = \context::instance_by_id($this->program->contextid);
+            if ($context->tenantid && $programcontext->tenantid && $context->tenantid != $programcontext->tenantid) {
+                return null;
+            }
+        }
         return clean_text(format_string($program->fullname, true, ['context' => $programcontext]));
     }
 }
