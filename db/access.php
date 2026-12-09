@@ -29,10 +29,10 @@
 defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
-    /* View programs in profile of other users */
+    /* View programs in profiles of other users. */
     'tool/muprog:viewuserprograms' => [
-        'captype' => 'read',
         'riskbitmask' => RISK_PERSONAL,
+        'captype' => 'read',
         'contextlevel' => CONTEXT_USER,
         'archetypes' => [
             'manager' => CAP_ALLOW,
@@ -40,10 +40,11 @@ $capabilities = [
     ],
 
     /*
-     * Access the programs management UI - needed for programs management capabilities
-     * this allows sidestepping of regular program visibility rules.
+     * Access the program management UI, required by all other program management capabilities,
+     * regular program visibility rules do not apply.
      */
     'tool/muprog:view' => [
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSECAT,
         'archetypes' => [
@@ -74,9 +75,9 @@ $capabilities = [
         ],
     ],
 
-    /* Add program to certifications. */
+    /* Add programs to certifications, this does not allow changing of any data by itself. */
     'tool/muprog:addtocertifications' => [
-        'captype' => 'read', // This does not allow to change any data by itself.
+        'captype' => 'read',
         'contextlevel' => CONTEXT_COURSECAT,
         'archetypes' => [
             'editingteacher' => CAP_ALLOW,
@@ -84,7 +85,7 @@ $capabilities = [
         ],
     ],
 
-    /* Add course to program. This is used to find courses that user can add to programs. */
+    /* Add courses to programs, used to find courses that the user can add to programs. */
     'tool/muprog:addcourse' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSE,
@@ -94,8 +95,9 @@ $capabilities = [
         ],
     ],
 
-    /* Allocate programs to users and restore allocations manually if source allows it. */
+    /* Allocate users to programs and restore allocations manually if the source allows it. */
     'tool/muprog:allocate' => [
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSECAT,
         'archetypes' => [
@@ -104,8 +106,9 @@ $capabilities = [
         ],
     ],
 
-    /* Deallocate programs and archive allocations if source allows it. */
+    /* Deallocate users from programs and archive allocations if the source allows it. */
     'tool/muprog:deallocate' => [
+        'riskbitmask' => RISK_DATALOSS,
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSECAT,
         'archetypes' => [
@@ -114,7 +117,7 @@ $capabilities = [
         ],
     ],
 
-    /* Alter program dates if source allows it. */
+    /* Update allocation dates if the source allows it. */
     'tool/muprog:manageallocation' => [
         'riskbitmask' => RISK_DATALOSS,
         'captype' => 'write',
@@ -147,7 +150,7 @@ $capabilities = [
 
     /* Reset program progress manually. */
     'tool/muprog:reset' => [
-        'riskbitmask' => RISK_CONFIG | RISK_DATALOSS,
+        'riskbitmask' => RISK_DATALOSS,
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSECAT,
         'archetypes' => [
@@ -156,7 +159,7 @@ $capabilities = [
     ],
 
     /*
-     * All other advanced functionality not intended for regular managers,
+     * Advanced functionality not intended for regular managers,
      * such as overriding of item and program completion dates.
      */
     'tool/muprog:admin' => [
@@ -168,7 +171,7 @@ $capabilities = [
         ],
     ],
 
-    /* To copy over content, allocation and notification settings to other programs. */
+    /* Copy content, allocation and notification settings to other programs. */
     'tool/muprog:clone' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSECAT,
@@ -178,7 +181,7 @@ $capabilities = [
         ],
     ],
 
-    /* Export programs - settings and structure. */
+    /* Export program settings and structure. */
     'tool/muprog:export' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSECAT,
@@ -187,7 +190,7 @@ $capabilities = [
         ],
     ],
 
-    /* Upload programs - settings and structure. */
+    /* Upload program settings and structure. */
     'tool/muprog:upload' => [
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSECAT,
