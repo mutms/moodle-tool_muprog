@@ -163,6 +163,7 @@ final class selfallocation_test extends \advanced_testcase {
             'selfallocation_maxusers' => 2,
         ]);
         $this->assertFalse(\tool_muprog\local\source\selfallocation::can_user_request($program1, $source1a, $user2->id));
+        $this->assertStringContainsString('Users 2/2', \tool_muprog\local\source\selfallocation::render_status_details($program1, $source1a));
 
         $source1a = \tool_muprog\local\source\selfallocation::update_source((object)[
             'programid' => $program1->id,

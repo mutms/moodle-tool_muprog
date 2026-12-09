@@ -305,7 +305,7 @@ final class selfallocation extends base {
                 $result .= '; ' . get_string('source_selfallocation_keyrequired', 'tool_muprog');
             }
             if (isset($data->maxusers)) {
-                $count = $DB->count_records('tool_muprog_allocation', ['programid' => $program->id, 'sourceid' => $source->id]);
+                $count = $DB->count_records('tool_muprog_allocation', ['programid' => $program->id]);
                 $a = (object)['count' => $count, 'max' => $data->maxusers];
                 $result .= '; ' . get_string('source_selfallocation_maxusers_status', 'tool_muprog', $a);
             }

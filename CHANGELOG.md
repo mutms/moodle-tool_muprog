@@ -50,6 +50,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- self allocation status counted only self-allocated users, the user limit applies to all program allocations
 - manual reset kept the program certificate, a new certificate was not issued after the next completion
 - custom field names were not formatted in program and allocation details
 - supervisor copies of notifications linked to the supervisor's own program page, deallocation links used the capabilities of the acting user
