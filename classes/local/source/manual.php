@@ -142,7 +142,7 @@ final class manual extends base {
         }
         if ($program->timeallocationstart && $program->timeallocationstart > time()) {
             return false;
-        } else if ($program->timeallocationend && $program->timeallocationend < time()) {
+        } else if ($program->timeallocationend && $program->timeallocationend <= time()) {
             return false;
         }
         return true;

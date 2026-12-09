@@ -204,8 +204,11 @@ final class program extends base {
              LEFT JOIN {tool_muprog_allocation} pa ON pa.programid = p.id AND pa.userid = :userid
                  WHERE s.type = 'program' AND s.auxint1 = :programid AND p.archived = 0 AND p.draft = 0
                        AND pa.id IS NULL
+                       AND (p.timeallocationstart IS NULL OR p.timeallocationstart <= :now1)
+                       AND (p.timeallocationend IS NULL OR p.timeallocationend > :now2)
         ";
-        $params = ['userid' => $allocation->userid, 'programid' => $allocation->programid];
+        $now = time();
+        $params = ['userid' => $allocation->userid, 'programid' => $allocation->programid, 'now1' => $now, 'now2' => $now];
 
         $sources = $DB->get_records_sql($sql, $params);
         if (!$sources) {

@@ -115,6 +115,48 @@ final class extdb_test extends \advanced_testcase {
         $this->assertFalse(extdb::is_allocation_archive_possible($program, $source, $allocation));
     }
 
+    public function test_sync_allocation_window(): void {
+        global $CFG, $DB;
+        $this->preventResetByRollback();
+
+        /** @var \tool_mulib_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mulib');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $server = $generator->create_extdb_server([]);
+        $query = $generator->create_extdb_query([
+            'serverid' => $server->id,
+            'component' => 'tool_muprog',
+            'type' => 'allocation',
+            'sqlquery' => "SELECT id AS userid FROM {$CFG->prefix}user WHERE id={$user1->id}",
+        ]);
+        $program = $programgenerator->create_program();
+        $source = \tool_muprog\local\source\base::update_source((object)[
+            'enable' => 1,
+            'programid' => $program->id,
+            'type' => 'extdb',
+            'auxint1' => $query->id,
+            'auxint2' => 1,
+        ]);
+
+        $DB->set_field('tool_muprog_program', 'timeallocationstart', time() + 100, ['id' => $program->id]);
+        $this->assertTrue(extdb::sync($source));
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program->id]));
+
+        $DB->set_field('tool_muprog_program', 'timeallocationstart', null, ['id' => $program->id]);
+        $this->assertTrue(extdb::sync($source));
+        $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['programid' => $program->id, 'userid' => $user1->id]));
+
+        $DB->set_field('tool_mulib_extdb_query', 'sqlquery', "SELECT id AS userid FROM {$CFG->prefix}user WHERE id={$user2->id}", ['id' => $query->id]);
+        $DB->set_field('tool_muprog_program', 'timeallocationend', time(), ['id' => $program->id]);
+        $this->assertTrue(extdb::sync($source));
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program->id, 'userid' => $user2->id]));
+        $this->assertSame('0', $DB->get_field('tool_muprog_allocation', 'archived', ['programid' => $program->id, 'userid' => $user1->id]));
+    }
+
     public function test_is_allocation_restore_possible(): void {
         global $CFG, $DB;
         $this->preventResetByRollback();

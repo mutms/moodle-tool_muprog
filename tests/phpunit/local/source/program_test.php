@@ -86,6 +86,11 @@ final class program_test extends \advanced_testcase {
 
         $program3 = $generator->create_program(['sources' => ['manual' => [], 'program' => []]]);
 
+        $program4 = $generator->create_program(['sources' => ['program' => ['auxint1' => $programx->id]]]);
+        $DB->set_field('tool_muprog_program', 'timeallocationend', time() - 10, ['id' => $program4->id]);
+        $program5 = $generator->create_program(['sources' => ['program' => ['auxint1' => $programx->id]]]);
+        $DB->set_field('tool_muprog_program', 'timeallocationstart', time() + 100, ['id' => $program5->id]);
+
         \tool_muprog\local\source\manual::allocate_users($program1->id, $source1m->id, [$user1->id]);
 
         $allocations = $DB->get_records('tool_muprog_allocation', ['programid' => $program1->id], 'userid ASC');
@@ -168,6 +173,11 @@ final class program_test extends \advanced_testcase {
 
         $program3 = $generator->create_program(['sources' => ['manual' => [], 'program' => []]]);
 
+        $program4 = $generator->create_program(['sources' => ['program' => ['auxint1' => $programx->id]]]);
+        $DB->set_field('tool_muprog_program', 'timeallocationend', time() - 10, ['id' => $program4->id]);
+        $program5 = $generator->create_program(['sources' => ['program' => ['auxint1' => $programx->id]]]);
+        $DB->set_field('tool_muprog_program', 'timeallocationstart', time() + 100, ['id' => $program5->id]);
+
         \tool_muprog\local\source\manual::allocate_users($program1->id, $source1m->id, [$user1->id]);
 
         $allocations = $DB->get_records('tool_muprog_allocation', ['programid' => $program1->id], 'userid ASC');
@@ -188,6 +198,8 @@ final class program_test extends \advanced_testcase {
         $this->assertSame($user2->id, $allocations[1]->userid);
         $this->assertSame($source1p->id, $allocations[1]->sourceid);
         $this->assertSame('0', $allocations[1]->archived);
+        $this->assertSame(0, $DB->count_records('tool_muprog_allocation', ['programid' => $program4->id]));
+        $this->assertSame(0, $DB->count_records('tool_muprog_allocation', ['programid' => $program5->id]));
     }
 
     public function test_is_import_allowed(): void {

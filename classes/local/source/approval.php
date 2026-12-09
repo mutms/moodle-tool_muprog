@@ -83,7 +83,7 @@ final class approval extends base {
             return false;
         }
 
-        if ($program->timeallocationend && $program->timeallocationend < time()) {
+        if ($program->timeallocationend && $program->timeallocationend <= time()) {
             return false;
         }
 

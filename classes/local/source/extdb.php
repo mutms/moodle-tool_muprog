@@ -179,6 +179,14 @@ final class extdb extends base {
         if (!$program || $program->archived || $program->draft) {
             return false;
         }
+        $now = time();
+        if (
+            ($program->timeallocationstart && $program->timeallocationstart > $now)
+            || ($program->timeallocationend && $program->timeallocationend <= $now)
+        ) {
+            // Allocations are not changed outside of the allocation window, the same as in cohort sync.
+            return true;
+        }
         $context = \context::instance_by_id($program->contextid);
         if (\tool_mulib\local\mulib::is_mutenancy_active()) {
             $tenantid = $context->tenantid;

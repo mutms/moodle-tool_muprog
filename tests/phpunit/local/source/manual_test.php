@@ -92,6 +92,13 @@ final class manual_test extends \advanced_testcase {
         );
         $this->assertFalse(manual::is_allocation_possible($program1, $source1));
 
+        $program1->timeallocationstart = null;
+        $program1->timeallocationend = time();
+        $this->assertFalse(manual::is_allocation_possible($program1, $source1));
+        $program1->timeallocationstart = time();
+        $program1->timeallocationend = null;
+        $this->assertTrue(manual::is_allocation_possible($program1, $source1));
+
         $program1 = program::update_allocation(
             (object)['id' => $program1->id, 'timeallocationstart' => null, 'timeallocationend' => null]
         );
