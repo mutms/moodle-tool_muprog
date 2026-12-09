@@ -16,6 +16,10 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - low severity information disclosure in user program page
 - low severity tenant isolation issue in program cohort allocation
 
+### Fixed
+
+- external database allocation failed in tenant programs and when the query returned an invalid user id
+
 ## [v4.5.17.01](https://github.com/mutms/moodle-tool_muprog/compare/v4.5.16.01...v4.5.17.01) - 2026-12-04
 
 ### Fixed
