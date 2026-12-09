@@ -84,6 +84,9 @@ abstract class base {
         $record->statejson = \tool_mulib\local\mulib::json_encode($state);
         $record->id = $DB->insert_record('tool_muprog_operation', $record);
 
+        // NOTE: There is a tiny window between the insert and the lock when another process might
+        //       consider this operation aborted, this is an acceptable risk because operations
+        //       are started from CLI on newly created programs only.
         $lock = self::get_lock_factory()->get_lock(self::get_lock_resource($record->id), 0, WEEKSECS);
         if (!$lock) {
             throw new \core\exception\coding_exception('Cannot obtain lock for new program operation');
