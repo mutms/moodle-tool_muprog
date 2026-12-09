@@ -50,6 +50,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- manual reset kept the program certificate, a new certificate was not issued after the next completion
 - custom field names were not formatted in program and allocation details
 - supervisor copies of notifications linked to the supervisor's own program page, deallocation links used the capabilities of the acting user
 - program certificate page redirected to a missing page when certificates were not available

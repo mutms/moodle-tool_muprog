@@ -732,16 +732,7 @@ abstract class base {
             return;
         }
 
-        $issues = $DB->get_records('tool_muprog_cert_issue', ['allocationid' => $allocation->id]);
-        foreach ($issues as $issue) {
-            $DB->set_field('tool_muprog_cert_issue', 'allocationid', null, ['id' => $issue->id]);
-        }
-        if (\tool_muprog\local\certificate::is_available()) {
-            foreach ($issues as $issue) {
-                $DB->set_field('tool_certificate_issues', 'archived', 1, ['id' => $issue->issueid]);
-            }
-        }
-        unset($issues);
+        \tool_muprog\local\certificate::archive_allocation_issues($allocation->id);
 
         $items = $DB->get_records('tool_muprog_item', ['programid' => $allocation->programid]);
         foreach ($items as $item) {

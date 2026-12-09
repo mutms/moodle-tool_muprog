@@ -94,6 +94,29 @@ final class certificate {
     }
 
     /**
+     * Unlink issued certificates from allocation and archive them.
+     *
+     * The issued certificates are kept in tool_certificate,
+     * a new certificate may be issued after the next program completion.
+     *
+     * @param int $allocationid
+     * @return void
+     */
+    public static function archive_allocation_issues(int $allocationid): void {
+        global $DB;
+
+        $issues = $DB->get_records('tool_muprog_cert_issue', ['allocationid' => $allocationid]);
+        foreach ($issues as $issue) {
+            $DB->set_field('tool_muprog_cert_issue', 'allocationid', null, ['id' => $issue->id]);
+        }
+        if (self::is_available()) {
+            foreach ($issues as $issue) {
+                $DB->set_field('tool_certificate_issues', 'archived', 1, ['id' => $issue->issueid]);
+            }
+        }
+    }
+
+    /**
      * Issue certificate.
      *
      * @param int $programid

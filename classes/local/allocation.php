@@ -1075,6 +1075,7 @@ final class allocation {
         $DB->delete_records_select('tool_muprog_attendance', $select, $params);
         $DB->delete_records_select('tool_muprog_evidence', $select, $params);
         $DB->delete_records('tool_muprog_completion', ['allocationid' => $record->id]);
+        certificate::archive_allocation_issues($record->id);
 
         $record->timecompleted = null;
         $DB->update_record('tool_muprog_allocation', $record);

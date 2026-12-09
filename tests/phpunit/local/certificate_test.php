@@ -255,4 +255,60 @@ final class certificate_test extends \advanced_testcase {
         $this->assertSame(1, $DB->count_records('tool_muprog_cert_issue', ['programid' => $program->id, 'allocationid' => $allocation2->id]));
         $this->assertSame(1, $DB->count_records('tool_muprog_cert_issue', ['programid' => $program->id, 'allocationid' => $allocation3->id]));
     }
+
+    public function test_reset(): void {
+        global $DB;
+
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        /** @var \tool_certificate_generator $certificategenerator */
+        $certificategenerator = $this->getDataGenerator()->get_plugin_generator('tool_certificate');
+
+        $program = $programgenerator->create_program();
+        $template = $certificategenerator->create_template(['name' => 'Cert temp 1']);
+        \tool_muprog\local\certificate::update_program_certificate([
+            'id' => $program->id,
+            'templateid' => $template->get_id(),
+            'expirydatetype' => 0,
+            'expirydateabsolute' => 0,
+            'expirydaterelative' => 0,
+        ]);
+
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $allocation1 = $programgenerator->create_program_allocation(['userid' => $user1->id, 'programid' => $program->id]);
+        $allocation2 = $programgenerator->create_program_allocation(['userid' => $user2->id, 'programid' => $program->id]);
+
+        $allocation1->timecompleted = time() - 10;
+        $allocation1 = \tool_muprog\local\source\base::allocation_update($allocation1);
+        $allocation2->timecompleted = time() - 10;
+        $allocation2 = \tool_muprog\local\source\base::allocation_update($allocation2);
+        \tool_muprog\local\certificate::cron();
+        $issue1 = $DB->get_record('tool_muprog_cert_issue', ['allocationid' => $allocation1->id], '*', MUST_EXIST);
+        $issue2 = $DB->get_record('tool_muprog_cert_issue', ['allocationid' => $allocation2->id], '*', MUST_EXIST);
+
+        $this->setAdminUser();
+        \tool_muprog\local\allocation::reset((object)[
+            'id' => $allocation1->id,
+            'resettype' => \tool_muprog\local\course_reset::RESETTYPE_STANDARD,
+        ]);
+
+        $issue1 = $DB->get_record('tool_muprog_cert_issue', ['id' => $issue1->id], '*', MUST_EXIST);
+        $this->assertNull($issue1->allocationid);
+        $this->assertSame('1', $DB->get_field('tool_certificate_issues', 'archived', ['id' => $issue1->issueid]));
+        $issue2 = $DB->get_record('tool_muprog_cert_issue', ['id' => $issue2->id], '*', MUST_EXIST);
+        $this->assertSame($allocation2->id, $issue2->allocationid);
+        $this->assertSame('0', $DB->get_field('tool_certificate_issues', 'archived', ['id' => $issue2->issueid]));
+
+        $allocation1 = $DB->get_record('tool_muprog_allocation', ['id' => $allocation1->id], '*', MUST_EXIST);
+        $allocation1->timecompleted = time() - 5;
+        \tool_muprog\local\source\base::allocation_update($allocation1);
+        \tool_muprog\local\certificate::cron();
+        $newissue1 = $DB->get_record('tool_muprog_cert_issue', ['allocationid' => $allocation1->id], '*', MUST_EXIST);
+        $this->assertNotEquals($issue1->issueid, $newissue1->issueid);
+        $this->assertSame('0', $DB->get_field('tool_certificate_issues', 'archived', ['id' => $newissue1->issueid]));
+        $this->assertSame('1', $DB->get_field('tool_certificate_issues', 'archived', ['id' => $issue1->issueid]));
+        $this->assertSame(3, $DB->count_records('tool_certificate_issues', ['component' => 'tool_muprog']));
+    }
 }
