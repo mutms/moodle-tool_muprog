@@ -13,6 +13,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - low severity privacy export of program data contained information about other users
 - medium severity XSS in program approval notifications
 - low severity XSS in program import confirmations
+- low severity information disclosure in user program page
 
 ## [v5.0.12.02](https://github.com/mutms/moodle-tool_muprog/compare/v5.0.12.01...v5.0.12.02) - 2026-12-04
 
