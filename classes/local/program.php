@@ -1037,6 +1037,12 @@ final class program {
             $DB->delete_records('tool_muprog_prerequisite', ['prerequisiteitemid' => $item->id]);
         }
         unset($items);
+        $handler = \tool_muprog\customfield\allocation_handler::create();
+        $allocationids = $DB->get_fieldset_select('tool_muprog_allocation', 'id', 'programid = ?', [$program->id]);
+        foreach ($allocationids as $allocationid) {
+            $handler->delete_instance($allocationid);
+        }
+        unset($allocationids);
         $DB->delete_records('tool_muprog_allocation', ['programid' => $program->id]);
         $sources = $DB->get_records('tool_muprog_source', ['programid' => $program->id]);
         foreach ($sources as $source) {

@@ -63,3 +63,4 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - allocation import date errors were not displayed
 - program certificate expiry allowed a zero relative expiry
 - program upload failed when $CFG->CSV_DELIMITER was set
+- allocation custom field data was not deleted together with allocations, attendance was not deleted together with users

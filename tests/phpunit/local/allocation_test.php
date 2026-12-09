@@ -1457,6 +1457,66 @@ final class allocation_test extends \advanced_testcase {
         $this->assertTrue($DB->record_exists('tool_muprog_completion', ['allocationid' => $allocation2->id, 'itemid' => $item1->get_id()]));
     }
 
+    public function test_allocation_data_cleanup(): void {
+        global $DB;
+
+        /** @var \tool_muprog_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+        /** @var \core_customfield_generator $cfgenerator */
+        $cfgenerator = $this->getDataGenerator()->get_plugin_generator('core_customfield');
+
+        $acategory = $cfgenerator->create_category(['component' => 'tool_muprog', 'area' => 'allocation']);
+        $afield = $cfgenerator->create_field(['categoryid' => $acategory->get('id'), 'shortname' => 'af', 'type' => 'text']);
+        $fieldid = $afield->get('id');
+
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $user3 = $this->getDataGenerator()->create_user();
+        $program1 = $generator->create_program(['sources' => ['manual' => []]]);
+        $source1 = $DB->get_record('tool_muprog_source', ['programid' => $program1->id, 'type' => 'manual'], '*', MUST_EXIST);
+        $program2 = $generator->create_program(['sources' => ['manual' => []]]);
+        $source2 = $DB->get_record('tool_muprog_source', ['programid' => $program2->id, 'type' => 'manual'], '*', MUST_EXIST);
+        $item1 = $generator->create_program_item(['programid' => $program1->id, 'type' => 'attendance']);
+        manual::allocate_users($program1->id, $source1->id, [$user1->id, $user2->id, $user3->id]);
+        manual::allocate_users($program2->id, $source2->id, [$user1->id]);
+
+        $allocations = [];
+        foreach ([$user1, $user2, $user3] as $user) {
+            $allocation = $DB->get_record('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user->id]);
+            $allocations[$user->id] = $allocation;
+            $cfgenerator->add_instance_data($afield, $allocation->id, 'v' . $user->id);
+            $this->setAdminUser();
+            \tool_muprog\local\content\attendance::take_attendance((object)[
+                'itemid' => $item1->get_id(),
+                'userid' => $user->id,
+                'status' => \tool_muprog\local\content\attendance::STATUS_COMPLETED,
+            ]);
+        }
+        $allocation21 = $DB->get_record('tool_muprog_allocation', ['programid' => $program2->id, 'userid' => $user1->id]);
+        $cfgenerator->add_instance_data($afield, $allocation21->id, 'x');
+        $this->assertCount(4, $DB->get_records('customfield_data', ['fieldid' => $fieldid]));
+
+        // Deallocation.
+        manual::allocation_delete($program1, $source1, $allocations[$user2->id], true);
+        $this->assertFalse($DB->record_exists('customfield_data', ['fieldid' => $fieldid, 'instanceid' => $allocations[$user2->id]->id]));
+        $this->assertCount(3, $DB->get_records('customfield_data', ['fieldid' => $fieldid]));
+
+        // Deleted user.
+        $sink = $this->redirectEvents();
+        \delete_user($user3);
+        $sink->close();
+        allocation::deleted_user_cleanup($user3->id);
+        $this->assertFalse($DB->record_exists('customfield_data', ['fieldid' => $fieldid, 'instanceid' => $allocations[$user3->id]->id]));
+        $this->assertFalse($DB->record_exists('tool_muprog_attendance', ['userid' => $user3->id]));
+        $this->assertTrue($DB->record_exists('tool_muprog_attendance', ['userid' => $user1->id]));
+        $this->assertCount(2, $DB->get_records('customfield_data', ['fieldid' => $fieldid]));
+
+        // Program deletion.
+        program::delete($program2->id);
+        $this->assertFalse($DB->record_exists('customfield_data', ['fieldid' => $fieldid, 'instanceid' => $allocation21->id]));
+        $this->assertCount(1, $DB->get_records('customfield_data', ['fieldid' => $fieldid]));
+    }
+
     public function test_get_my_allocations(): void {
         global $DB;
 

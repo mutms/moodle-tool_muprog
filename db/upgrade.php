@@ -352,5 +352,13 @@ function xmldb_tool_muprog_upgrade($oldversion): bool {
         upgrade_plugin_savepoint(true, 2026112653, 'tool', 'muprog');
     }
 
+    if ($oldversion < 2026120653) {
+        // Delete attendance of deleted users and custom field data of deleted allocations.
+        require_once(__DIR__ . '/upgradelib.php');
+        tool_muprog_upgrade_purge_orphaned_data();
+
+        upgrade_plugin_savepoint(true, 2026120653, 'tool', 'muprog');
+    }
+
     return true;
 }

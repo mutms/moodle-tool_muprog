@@ -750,6 +750,10 @@ abstract class base {
             $DB->delete_records('tool_muprog_completion', ['itemid' => $item->id, 'allocationid' => $allocation->id]);
         }
         unset($items);
+
+        $handler = \tool_muprog\customfield\allocation_handler::create();
+        $handler->delete_instance($allocation->id);
+
         $DB->delete_records('tool_muprog_allocation', ['id' => $allocation->id]);
     }
 }

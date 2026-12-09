@@ -1327,10 +1327,13 @@ final class allocation {
             return;
         }
 
+        $handler = \tool_muprog\customfield\allocation_handler::create();
         $allocations = $DB->get_records('tool_muprog_allocation', ['userid' => $userid]);
         foreach ($allocations as $allocation) {
             $DB->delete_records('tool_muprog_completion', ['allocationid' => $allocation->id]);
+            $handler->delete_instance($allocation->id);
         }
+        $DB->delete_records('tool_muprog_attendance', ['userid' => $userid]);
         $DB->delete_records('tool_muprog_evidence', ['userid' => $userid]);
         $DB->delete_records('tool_muprog_allocation', ['userid' => $userid]);
         $DB->delete_records('tool_muprog_request', ['userid' => $userid]);
