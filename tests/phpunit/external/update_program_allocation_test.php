@@ -79,7 +79,7 @@ final class update_program_allocation_test extends \advanced_testcase {
         $allocation2 = $DB->get_record('tool_muprog_allocation', ['sourceid' => $source2->id, 'userid' => $user1->id]);
 
         $adminroleid = $this->getDataGenerator()->create_role();
-        assign_capability('tool/muprog:admin', CAP_ALLOW, $adminroleid, $syscontext);
+        assign_capability('tool/muprog:manageallocation', CAP_ALLOW, $adminroleid, $syscontext);
         role_assign($adminroleid, $user2->id, $catcontext1->id);
 
         $this->setUser($user2);

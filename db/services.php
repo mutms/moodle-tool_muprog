@@ -57,7 +57,7 @@ $functions = [
         'classname' => tool_muprog\external\update_program_allocation::class,
         'description' => 'Updates the allocation for the user and the program.',
         'type' => 'write',
-        'capabilities' => 'tool/muprog:admin',
+        'capabilities' => 'tool/muprog:manageallocation',
     ],
     'tool_muprog_archive_program_allocation' => [
         'classname' => tool_muprog\external\archive_program_allocation::class,

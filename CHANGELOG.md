@@ -20,6 +20,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Changed
 
+- _tool_muprog_update_program_allocation_ web service requires _tool/muprog:manageallocation_ capability instead of _tool/muprog:admin_, the same as the allocation update page
 - My programs and My programs overview blocks are not required any more,
   the blocks depend on this plugin instead
 - users are allocated manually in a users picker panel with identity columns and paging instead of an autocomplete

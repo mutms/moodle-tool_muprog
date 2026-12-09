@@ -79,7 +79,7 @@ final class update_program_allocation extends external_api {
         // Validate context.
         $context = \context::instance_by_id($program->contextid);
         self::validate_context($context);
-        require_capability('tool/muprog:admin', $context);
+        require_capability('tool/muprog:manageallocation', $context);
 
         $allocation = $DB->get_record(
             'tool_muprog_allocation',
