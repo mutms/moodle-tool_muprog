@@ -175,7 +175,7 @@ final class source_manual_allocate_users extends external_api {
         return $useridstoallocate;
     }
     /**
-     * Describes the external function parameters.
+     * Describes the external function result.
      *
      * @return external_multiple_structure
      */

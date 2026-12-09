@@ -120,7 +120,7 @@ final class get_program_allocations extends external_api {
     }
 
     /**
-     * Describes the external function parameters.
+     * Describes the external function result.
      *
      * @return external_multiple_structure
      */

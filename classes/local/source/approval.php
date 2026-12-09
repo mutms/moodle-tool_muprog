@@ -35,7 +35,7 @@ final class approval extends base {
     /**
      * Return short type name of source, it is used in database to identify this source.
      *
-     * NOTE: this must be unique and ite cannot be changed later
+     * NOTE: this must be unique and it cannot be changed later
      *
      * @return string
      */
@@ -143,9 +143,6 @@ final class approval extends base {
         return [$button];
     }
 
-    /**
-     * Return request approval tab link.
-     *
     /**
      * Return extra tab for managing the source data in program.
      *

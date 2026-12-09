@@ -118,7 +118,7 @@ final class delete_program_allocations extends external_api {
         return array_keys($deallocate);
     }
     /**
-     * Describes the external function parameters.
+     * Describes the external function result.
      *
      * @return external_multiple_structure
      */

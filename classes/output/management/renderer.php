@@ -141,7 +141,7 @@ class renderer extends \plugin_renderer_base {
     }
 
     /**
-     * Rdener program scheduling.
+     * Render program scheduling.
      *
      * @param stdClass $program
      * @return string

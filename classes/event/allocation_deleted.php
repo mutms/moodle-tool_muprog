@@ -57,7 +57,7 @@ final class allocation_deleted extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The user with id '$this->relateduserid' was deallocated from program with id '$this->objectid'";
+        return "The user with id '$this->relateduserid' was deallocated from program with id '{$this->other['programid']}'";
     }
 
     /**

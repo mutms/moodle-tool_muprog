@@ -32,7 +32,7 @@ use stdClass;
 use core\url;
 
 /**
- * Program catalogue renderer.
+ * My programs renderer.
  *
  * @package    tool_muprog
  * @copyright  2022 Open LMS (https://www.openlms.net/)

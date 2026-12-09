@@ -1238,7 +1238,7 @@ final class allocation {
      *
      * @param stdClass $program
      * @param stdClass $allocation
-     * @return string
+     * @return array [status text, badge type]
      */
     public static function get_completion_status(stdClass $program, stdClass $allocation): array {
         $now = time();

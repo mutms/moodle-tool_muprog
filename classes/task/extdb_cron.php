@@ -36,7 +36,7 @@ class extdb_cron extends \core\task\scheduled_task {
     }
 
     /**
-     * Run task for all program cron stuff.
+     * Queue external database sync for programs.
      */
     public function execute() {
         global $DB;

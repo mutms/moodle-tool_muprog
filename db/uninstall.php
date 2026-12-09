@@ -17,7 +17,7 @@
 // phpcs:disable moodle.Files.BoilerplateComment.CommentEndedTooSoon
 
 /**
- * Program enrolment uninstallation.
+ * Programs uninstallation.
  *
  * @package    tool_muprog
  * @copyright  2022 Open LMS (https://www.openlms.net/)
@@ -32,7 +32,7 @@
  * @return true
  */
 function xmldb_tool_muprog_uninstall(): bool {
-    global $CFG, $DB;
+    global $DB;
 
     $trans = $DB->start_delegated_transaction();
 
@@ -45,16 +45,6 @@ function xmldb_tool_muprog_uninstall(): bool {
     $DB->delete_records('tool_muprog_source', []);
     $DB->delete_records('tool_muprog_prerequisite', []);
     $DB->delete_records('tool_muprog_item', []);
-
-    $fs = get_file_storage();
-    $contextids = $DB->get_fieldset_sql("SELECT DISTINCT contextid FROM {tool_muprog_program}", []);
-    foreach ($contextids as $contextid) {
-        $context = context::instance_by_id($contextid, IGNORE_MISSING);
-        if (!$context) {
-            continue;
-        }
-        $fs->delete_area_files($context->id, 'tool_muprog');
-    }
 
     core_tag_tag::delete_instances('tool_muprog');
 

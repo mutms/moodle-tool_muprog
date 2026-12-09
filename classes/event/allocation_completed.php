@@ -60,7 +60,7 @@ final class allocation_completed extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The user with id '$this->relateduserid' completed program with id '$this->objectid'";
+        return "The user with id '$this->relateduserid' completed program with id '{$this->other['programid']}'";
     }
 
     /**

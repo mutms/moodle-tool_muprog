@@ -96,7 +96,7 @@ class event_observer {
     }
 
     /**
-     * Cohort member removed observer.
+     * Cohort member added observer.
      *
      * @param \core\event\cohort_member_added $event
      */
@@ -108,7 +108,7 @@ class event_observer {
     }
 
     /**
-     * Cohort member added observer.
+     * Cohort member removed observer.
      *
      * @param \core\event\cohort_member_removed $event
      */

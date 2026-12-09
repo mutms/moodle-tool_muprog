@@ -56,7 +56,7 @@ final class allocation_viewed extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The allocation of user with id '$this->relateduserid' to program with id '$this->objectid' was viewed";
+        return "The allocation of user with id '$this->relateduserid' to program with id '{$this->other['programid']}' was viewed";
     }
 
     /**

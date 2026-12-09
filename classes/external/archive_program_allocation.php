@@ -103,7 +103,7 @@ final class archive_program_allocation extends external_api {
     }
 
     /**
-     * Describes the external function parameters.
+     * Describes the external function result.
      *
      * @return external_single_structure
      */

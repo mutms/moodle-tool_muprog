@@ -38,7 +38,7 @@ class certificate extends \core\task\scheduled_task {
     }
 
     /**
-     * Run task for all program cron stuff.
+     * Issue program certificates.
      */
     public function execute() {
         global $DB;

@@ -34,7 +34,7 @@ final class cohort extends base {
     /**
      * Return short type name of source, it is used in database to identify this source.
      *
-     * NOTE: this must be unique and ite cannot be changed later
+     * NOTE: this must be unique and it cannot be changed later
      *
      * @return string
      */
@@ -42,9 +42,6 @@ final class cohort extends base {
         return 'cohort';
     }
 
-    /**
-     * Can settings of this source be imported to other program?
-     *
     /**
      * Can settings of this source be imported to other program?
      *

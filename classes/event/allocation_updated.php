@@ -55,7 +55,7 @@ final class allocation_updated extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The allocation of user with id '$this->relateduserid' to program with id '$this->objectid' was updated";
+        return "The allocation of user with id '$this->relateduserid' to program with id '{$this->other['programid']}' was updated";
     }
 
     /**

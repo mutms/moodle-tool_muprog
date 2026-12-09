@@ -55,7 +55,8 @@ final class allocation_restored extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The allocation of user with id '$this->relateduserid' to program with id '$this->objectid' was restored";
+        $programid = $this->other['programid'];
+        return "The allocation of user with id '$this->relateduserid' to program with id '$programid' was restored";
     }
 
     /**
