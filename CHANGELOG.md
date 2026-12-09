@@ -43,6 +43,8 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - low severity missing capability checks in program content management
 - low severity missing access checks in program upload
 - low severity privacy export of program data contained information about other users
+- medium severity XSS in program approval notifications
+- low severity XSS in program import confirmations
 
 ### Fixed
 

@@ -48,7 +48,8 @@ final class program_content_import_confirmation extends form {
         $a->idnumber = s($fromprogram->idnumber);
         $a->category = $fromcontext->get_context_name(false);
         $message = get_string('importprogramcontentconfirmation', 'tool_muprog', $a);
-        $message = markdown_to_html($message);
+        // Names may contain Markdown syntax, clean the result.
+        $message = clean_text(markdown_to_html($message));
         $message = $renderer->notification($message, \core\notification::INFO);
         $this->add(new inforawhtml('confirmation', '', $message));
 
