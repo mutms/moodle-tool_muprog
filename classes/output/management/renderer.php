@@ -111,7 +111,7 @@ class renderer extends \plugin_renderer_base {
             if ($value === null || $value === '') {
                 continue;
             }
-            $details->add($data->get_field()->get('name'), $value);
+            $details->add($data->get_field()->get_formatted_name(), $value);
         }
 
         $result = $this->output->render($details);
@@ -651,7 +651,7 @@ class renderer extends \plugin_renderer_base {
             if ($value === null || $value === '') {
                 continue;
             }
-            $details->add($data->get_field()->get('name'), $value);
+            $details->add($data->get_field()->get_formatted_name(), $value);
         }
 
         if (has_capability('tool/muprog:manageallocation', $context)) {
