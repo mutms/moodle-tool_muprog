@@ -14,6 +14,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - medium severity XSS in program approval notifications
 - low severity XSS in program import confirmations
 - low severity information disclosure in user program page
+- low severity tenant isolation issue in program cohort allocation
 
 ## [v4.5.17.01](https://github.com/mutms/moodle-tool_muprog/compare/v4.5.16.01...v4.5.17.01) - 2026-12-04
 
