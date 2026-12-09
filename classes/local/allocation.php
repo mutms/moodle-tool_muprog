@@ -120,9 +120,9 @@ final class allocation {
      * Returns default allocated program due date.
      *
      * @param stdClass $program
-     * @param int $timeallocated
-     * @param int $timestart
-     * @return int
+     * @param int $timeallocated not used, delays are relative to program start
+     * @param int $timestart program start of the user
+     * @return int|null
      */
     public static function get_default_timedue(stdClass $program, int $timeallocated, int $timestart): ?int {
         $duedate = (object)json_decode($program->duedatejson);
@@ -131,7 +131,8 @@ final class allocation {
         } else if ($duedate->type === 'date') {
             return (int)$duedate->date;
         } else if ($duedate->type === 'delay') {
-            $d = new \DateTime('@' . $timeallocated);
+            // Delay is relative to the program start of the user.
+            $d = new \DateTime('@' . $timestart);
             $d->add(new \DateInterval($duedate->delay));
             return $d->getTimestamp();
         } else {
@@ -143,9 +144,9 @@ final class allocation {
      * Returns default allocated program end date.
      *
      * @param stdClass $program
-     * @param int $timeallocated
-     * @param int $timestart
-     * @return int
+     * @param int $timeallocated not used, delays are relative to program start
+     * @param int $timestart program start of the user
+     * @return int|null
      */
     public static function get_default_timeend(stdClass $program, int $timeallocated, int $timestart): ?int {
         $enddate = (object)json_decode($program->enddatejson);
@@ -154,7 +155,8 @@ final class allocation {
         } else if ($enddate->type === 'date') {
             return (int)$enddate->date;
         } else if ($enddate->type === 'delay') {
-            $d = new \DateTime('@' . $timeallocated);
+            // Delay is relative to the program start of the user.
+            $d = new \DateTime('@' . $timestart);
             $d->add(new \DateInterval($enddate->delay));
             return $d->getTimestamp();
         } else {

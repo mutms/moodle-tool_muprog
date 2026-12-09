@@ -157,7 +157,7 @@ final class allocation_test extends \advanced_testcase {
             'programend_type' => 'notset',
         ];
         $program = \tool_muprog\local\program::update_scheduling($data);
-        $this->assertSame($timeallocation + (60 * 60 * 3), \tool_muprog\local\allocation::get_default_timedue($program, $timeallocation, $timestart));
+        $this->assertSame($timestart + (60 * 60 * 3), \tool_muprog\local\allocation::get_default_timedue($program, $timeallocation, $timestart));
     }
 
     public function test_get_default_timeend(): void {
@@ -201,7 +201,7 @@ final class allocation_test extends \advanced_testcase {
             'programdue_type' => 'notset',
         ];
         $program = \tool_muprog\local\program::update_scheduling($data);
-        $this->assertSame($timeallocation + (60 * 60 * 3), \tool_muprog\local\allocation::get_default_timeend($program, $timeallocation, $timestart));
+        $this->assertSame($timestart + (60 * 60 * 3), \tool_muprog\local\allocation::get_default_timeend($program, $timeallocation, $timestart));
     }
 
     public function test_validate_allocation_dates(): void {
