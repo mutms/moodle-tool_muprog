@@ -345,6 +345,9 @@ $string['plugindisabled'] = 'El plugin Matriculación por programa está deshabi
 [Habilitar el plugin ahora]({$a->url})';
 $string['pluginname'] = 'Programas';
 $string['pluginname_desc'] = 'Los programas están diseñados para permitir la creación de conjuntos de cursos.';
+$string['privacy:favourites'] = 'Programas favoritos';
+$string['privacy:metadata:core_customfield'] = 'Valores de los campos personalizados de la asignación';
+$string['privacy:metadata:core_favourites'] = 'Programas marcados como favoritos';
 $string['privacy:metadata:field:allocationid'] = 'ID de la adscripción al programa';
 $string['privacy:metadata:field:archived'] = 'Indica si el registro está archivado';
 $string['privacy:metadata:field:createdby'] = 'Evidencia creada por';

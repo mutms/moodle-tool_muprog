@@ -46,7 +46,7 @@ $context = context::instance_by_id($program->contextid);
 require_capability('tool/muprog:view', $context);
 
 if (!\tool_muprog\local\certificate::is_available()) {
-    redirect(new core\url('/admin/tool/muprog/program.php', ['id' => $program->id]));
+    redirect(new core\url('/admin/tool/muprog/management/program.php', ['id' => $program->id]));
 }
 
 $currenturl = new core\url('/admin/tool/muprog/management/program_certificate.php', ['id' => $id]);

@@ -341,6 +341,9 @@ $string['plugindisabled'] = 'Il plugin Iscrizione tramite programmi è disabilit
 [Abilita il plugin ora]({$a->url})';
 $string['pluginname'] = 'Programmi';
 $string['pluginname_desc'] = 'I programmi sono concepiti per consentire la creazione di set di corsi.';
+$string['privacy:favourites'] = 'Programmi preferiti';
+$string['privacy:metadata:core_customfield'] = 'Valori dei campi personalizzati dell\'assegnazione';
+$string['privacy:metadata:core_favourites'] = 'Programmi contrassegnati come preferiti';
 $string['privacy:metadata:field:allocationid'] = 'ID dell\'allocazione al programma';
 $string['privacy:metadata:field:archived'] = 'Indica se il record è archiviato';
 $string['privacy:metadata:field:createdby'] = 'Attestazione creata da';

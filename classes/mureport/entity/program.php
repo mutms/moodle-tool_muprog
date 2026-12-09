@@ -293,7 +293,7 @@ class program extends entity {
     }
 
     /**
-     * Define number of allocations column, linked to program allocations.
+     * Define number of allocations column, linked to program users.
      *
      * @return column
      */
@@ -307,7 +307,7 @@ class program extends entity {
             ->set_sortable(true)
             ->add_formatter('link', function (cell $cell): string {
                 $fields = $cell->get_fields();
-                $url = new url('/admin/tool/muprog/management/program_allocation.php', ['id' => $fields->id]);
+                $url = new url('/admin/tool/muprog/management/program_users.php', ['id' => $fields->id]);
                 return \html_writer::link($url, (int)$fields->allocationcount);
             }, fn(cell $cell): export_value => export_value::number((int)$cell->get_value()))
             ->set_default_formatter('link');

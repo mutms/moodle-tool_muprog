@@ -345,6 +345,9 @@ $string['plugindisabled'] = 'O módulo de inscrição por programas está desati
 [Ativar o módulo agora]({$a->url})';
 $string['pluginname'] = 'Programas';
 $string['pluginname_desc'] = 'Os programas foram concebidos para permitir a criação de conjuntos de disciplinas.';
+$string['privacy:favourites'] = 'Programas favoritos';
+$string['privacy:metadata:core_customfield'] = 'Valores dos campos personalizados da atribuição';
+$string['privacy:metadata:core_favourites'] = 'Programas marcados como favoritos';
 $string['privacy:metadata:field:allocationid'] = 'ID da alocação ao programa';
 $string['privacy:metadata:field:archived'] = 'Indica se o registo está arquivado';
 $string['privacy:metadata:field:createdby'] = 'Comprovativo criado por';

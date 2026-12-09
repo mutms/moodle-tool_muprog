@@ -345,6 +345,9 @@ $string['plugindisabled'] = 'Le plugin Inscription par programme est désactivé
 [Activer le plugin maintenant]({$a->url})';
 $string['pluginname'] = 'Programmes';
 $string['pluginname_desc'] = 'Les programmes sont conçus pour permettre la création d’ensembles de cours.';
+$string['privacy:favourites'] = 'Programmes favoris';
+$string['privacy:metadata:core_customfield'] = 'Valeurs des champs personnalisés de l\'affectation';
+$string['privacy:metadata:core_favourites'] = 'Programmes marqués comme favoris';
 $string['privacy:metadata:field:allocationid'] = 'Identifiant de l’affectation au programme';
 $string['privacy:metadata:field:archived'] = 'Indique si l’enregistrement est archivé';
 $string['privacy:metadata:field:createdby'] = 'Auteur de la preuve';

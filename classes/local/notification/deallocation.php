@@ -62,8 +62,11 @@ final class deallocation extends base {
     ): array {
         $a = parent::get_allocation_placeholders($program, $source, $allocation, $user, $supervisoruser);
         $context = \context::instance_by_id($program->contextid);
-        if (has_capability('tool/muprog:view', $context)) {
+        $recipient = $supervisoruser ?? $user;
+        if (has_capability('tool/muprog:view', $context, $recipient)) {
             $a['program_url'] = (new \core\url('/admin/tool/muprog/management/program.php', ['id' => $program->id]))->out(false);
+        } else if ($supervisoruser) {
+            $a['program_url'] = (new \core\url('/admin/tool/muprog/my/program.php', ['id' => $program->id, 'userid' => $user->id]))->out(false);
         } else {
             $a['program_url'] = (new \core\url('/admin/tool/muprog/my/program.php', ['id' => $program->id]))->out(false);
         }

@@ -345,6 +345,9 @@ $string['plugindisabled'] = 'Das Plugin für die Programmeinschreibung ist deakt
 [Plugin jetzt aktivieren]({$a->url})';
 $string['pluginname'] = 'Programme';
 $string['pluginname_desc'] = 'Programme ermöglichen das Anlegen von Kurssets.';
+$string['privacy:favourites'] = 'Favorisierte Programme';
+$string['privacy:metadata:core_customfield'] = 'Werte der benutzerdefinierten Felder der Zuweisung';
+$string['privacy:metadata:core_favourites'] = 'Als Favorit markierte Programme';
 $string['privacy:metadata:field:allocationid'] = 'ID der Programmzuordnung';
 $string['privacy:metadata:field:archived'] = 'Ist der Datensatz archiviert';
 $string['privacy:metadata:field:createdby'] = 'Nachweis angelegt von';

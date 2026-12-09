@@ -68,12 +68,12 @@ final class credits extends item {
      * What is the current sum of completed credits?
      *
      * @param stdClass $allocation
-     * @return int
+     * @return float
      */
-    public function get_completed_credits(stdClass $allocation): int {
+    public function get_completed_credits(stdClass $allocation): float {
         global $DB;
 
-        return (int)$DB->get_field('tool_mutrain_credit', 'credits', [
+        return (float)$DB->get_field('tool_mutrain_credit', 'credits', [
             'frameworkid' => $this->creditframeworkid,
             'userid' => $allocation->userid,
         ]);
@@ -110,7 +110,7 @@ final class credits extends item {
 
         $currentcredits = self::get_completed_credits($allocation);
         $data = [
-            'current' => $currentcredits,
+            'current' => format_float($currentcredits, 2, true, true),
             'total' => $requiredcredits,
         ];
 

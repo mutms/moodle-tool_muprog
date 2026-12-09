@@ -50,6 +50,11 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- custom field names were not formatted in program and allocation details
+- supervisor copies of notifications linked to the supervisor's own program page, deallocation links used the capabilities of the acting user
+- program certificate page redirected to a missing page when certificates were not available
+- fractional credits were truncated in program progress
+- allocations count in program management linked to allocation settings instead of program users
 - use of _tool/muprog:deallocate_ capability when deleting program allocations
 - program notifications and Catalogue visibility tables use the same styling as other management tables
 - custom field data context not updated when moving programs

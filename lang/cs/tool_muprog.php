@@ -341,6 +341,9 @@ $string['plugindisabled'] = 'Plugin pro zápis do programu je vypnutý, programy
 [Zapnout plugin]({$a->url})';
 $string['pluginname'] = 'Programy';
 $string['pluginname_desc'] = 'Programy umožňují vytvářet sady kurzů.';
+$string['privacy:favourites'] = 'Oblíbené programy';
+$string['privacy:metadata:core_customfield'] = 'Hodnoty vlastních polí přidělení';
+$string['privacy:metadata:core_favourites'] = 'Programy označené jako oblíbené';
 $string['privacy:metadata:field:allocationid'] = 'ID přidělení do programu';
 $string['privacy:metadata:field:archived'] = 'Zda je záznam archivovaný';
 $string['privacy:metadata:field:createdby'] = 'Kdo doklad vytvořil';
