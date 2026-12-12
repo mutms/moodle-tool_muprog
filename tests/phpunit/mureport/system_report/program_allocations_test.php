@@ -122,7 +122,7 @@ final class program_allocations_test extends \advanced_testcase {
     }
 
     public function test_fullname_formatters(): void {
-        $column = program_allocations::make_inspector()->get_selector_columns('auser:fullname')['auser:fullname'];
+        $column = program_allocations::make_definition()->get_selector_columns('auser:fullname')['auser:fullname'];
         $this->assertSame('allocationlink', $column->get_default_formatter_id());
         $this->assertSame(
             ['fullname', 'link', 'picturelink', 'picturelinkstatus', 'allocationlink'],
