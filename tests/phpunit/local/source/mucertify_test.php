@@ -1445,6 +1445,7 @@ final class mucertify_test extends \advanced_testcase {
 
     public function test_certificate_delete(): void {
         global $DB;
+        $this->preventResetByRollback();
         /** @var \tool_mucertify_generator $generator */
         $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
         /** @var \tool_muprog_generator $programgenerator */
@@ -1497,6 +1498,7 @@ final class mucertify_test extends \advanced_testcase {
         $this->assertCount(3, $DB->get_records('tool_muprog_allocation', []));
 
         \tool_mucertify\local\certification::delete($certification1->id);
+        \tool_mucertify\mutask\allocations::dequeue();
         $this->assertCount(1, $DB->get_records('tool_muprog_allocation', []));
         $this->assertCount(1, $DB->get_records('tool_muprog_allocation', ['userid' => $user3->id]));
     }

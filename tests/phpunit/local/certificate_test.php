@@ -33,6 +33,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[CoversClass(\tool_muprog\local\certificate::class)]
+#[CoversClass(\tool_muprog\mutask\certificates::class)]
 #[Group('MuTMS')]
 final class certificate_test extends \advanced_testcase {
     public function setUp(): void {
@@ -41,6 +42,7 @@ final class certificate_test extends \advanced_testcase {
             $this->markTestSkipped('Certificate tool is not installed, cannot test it integration');
         }
         $this->resetAfterTest();
+        $this->preventResetByRollback();
     }
 
     public function test_is_available(): void {
@@ -254,6 +256,69 @@ final class certificate_test extends \advanced_testcase {
         \tool_muprog\local\certificate::cron();
         $this->assertSame(1, $DB->count_records('tool_muprog_cert_issue', ['programid' => $program->id, 'allocationid' => $allocation2->id]));
         $this->assertSame(1, $DB->count_records('tool_muprog_cert_issue', ['programid' => $program->id, 'allocationid' => $allocation3->id]));
+    }
+
+    public function test_requests(): void {
+        global $DB;
+
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+        /** @var \tool_certificate_generator $certificategenerator */
+        $certificategenerator = $this->getDataGenerator()->get_plugin_generator('tool_certificate');
+
+        $program1 = $programgenerator->create_program();
+        $program2 = $programgenerator->create_program();
+        $template = $certificategenerator->create_template(['name' => 'Cert temp 1']);
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $allocation1 = $programgenerator->create_program_allocation(['userid' => $user1->id, 'programid' => $program1->id]);
+        $allocation2 = $programgenerator->create_program_allocation(['userid' => $user2->id, 'programid' => $program1->id]);
+        $allocation3 = $programgenerator->create_program_allocation(['userid' => $user1->id, 'programid' => $program2->id]);
+
+        // Completion without certificate.
+        $allocation1->timecompleted = time();
+        $allocation1 = \tool_muprog\local\source\base::allocation_update($allocation1);
+        $this->assertSame([], $this->get_requests());
+
+        // Enabling of certificate issues pending certificates.
+        \tool_muprog\local\certificate::update_program_certificate([
+            'id' => $program1->id,
+            'templateid' => $template->get_id(),
+            'expirydatetype' => 0,
+            'expirydateabsolute' => 0,
+            'expirydaterelative' => 0,
+        ]);
+        $this->assertSame(["$program1->id/"], $this->get_requests());
+        $result = \tool_muprog\mutask\certificates::dequeue();
+        $this->assertSame(1, $result->executed);
+        $this->assertTrue($DB->record_exists('tool_muprog_cert_issue', ['allocationid' => $allocation1->id]));
+
+        // Completion requests certificate of the user.
+        $allocation2->timecompleted = time();
+        \tool_muprog\local\source\base::allocation_update($allocation2);
+        $allocation3->timecompleted = time();
+        \tool_muprog\local\source\base::allocation_update($allocation3);
+        $this->assertSame(["$program1->id/$user2->id"], $this->get_requests());
+        \tool_muprog\mutask\certificates::dequeue();
+        $this->assertTrue($DB->record_exists('tool_muprog_cert_issue', ['allocationid' => $allocation2->id]));
+        $this->assertFalse($DB->record_exists('tool_muprog_cert_issue', ['allocationid' => $allocation3->id]));
+        $this->assertSame([], $this->get_requests());
+    }
+
+    /**
+     * Returns queued requests as "itemid/subitemid".
+     *
+     * @return string[]
+     */
+    private function get_requests(): array {
+        global $DB;
+        $sql = "SELECT q.id, m.itemid, q.subitemid
+                  FROM {tool_mulib_mutask_queue} q
+                  JOIN {tool_mulib_mutask} m ON m.id = q.mutaskid
+                 WHERE m.classname = :classname AND q.timedequeued IS NULL
+              ORDER BY q.id ASC";
+        $records = $DB->get_records_sql($sql, ['classname' => \tool_muprog\mutask\certificates::class]);
+        return array_values(array_map(fn($r) => "$r->itemid/$r->subitemid", $records));
     }
 
     public function test_reset(): void {

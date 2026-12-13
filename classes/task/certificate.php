@@ -48,6 +48,6 @@ class certificate extends \core\task\scheduled_task {
             return;
         }
 
-        \tool_muprog\local\certificate::cron();
+        \tool_muprog\local\certificate::cron(new \text_progress_trace());
     }
 }

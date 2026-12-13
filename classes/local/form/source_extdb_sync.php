@@ -40,7 +40,7 @@ final class source_extdb_sync extends form {
 
         $this->add(new info('query', get_string('extdb_query', 'tool_mulib'), null, info::PLAIN));
 
-        if ($source->auxint4 || $source->auxint3) {
+        if (\tool_muprog\mutask\extdb_allocations::is_pending((int)$source->id)) {
             $this->add(new info('pendingsync', get_string('source_extdb_pendingsync', 'tool_muprog'), get_string('yes')));
         }
 
@@ -55,18 +55,12 @@ final class source_extdb_sync extends form {
     protected function validation(array $data, array &$allerrors): void {
         $extra = $this->get_extra_data();
         $program = $extra['program'];
-        $source = $extra['source'];
         $query = $extra['query'];
 
         if ($program->archived) {
             $allerrors['program'][] = get_string('error');
         } else if (!$query) {
             $allerrors['query'][] = get_string('error');
-        }
-
-        if ($source->auxint4 && $source->auxint4 + HOURSECS > time()) {
-            // Task is still running right now, wait at least an hour before adding a new task.
-            $allerrors['pendingsync'][] = get_string('error');
         }
     }
 }

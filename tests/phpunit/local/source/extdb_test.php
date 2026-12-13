@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[CoversClass(\tool_muprog\local\source\extdb::class)]
+#[CoversClass(\tool_muprog\mutask\extdb_allocations::class)]
 #[Group('MuTMS')]
 final class extdb_test extends \advanced_testcase {
     public function setUp(): void {
@@ -320,23 +321,23 @@ final class extdb_test extends \advanced_testcase {
             'auxint2' => 0,
         ]);
 
-        $source2->auxint4 = time() - (extdb::ADHOC_SYNC_TIMEOUT / 2);
-        $DB->set_field('tool_muprog_source', 'auxint4', $source2->auxint4, ['id' => $source2->id]);
-        $source3->auxint4 = time() - extdb::ADHOC_SYNC_TIMEOUT - 10;
-        $DB->set_field('tool_muprog_source', 'auxint4', $source3->auxint4, ['id' => $source3->id]);
         $program4 = program::archive($program4->id);
+        $DB->set_field('tool_muprog_source', 'auxint1', null, ['id' => $source3->id]);
 
+        $this->setCurrentTimeStart();
         extdb::cron();
-        $tasks = $DB->get_records('task_adhoc', ['component' => 'tool_muprog']);
-        $this->assertCount(2, $tasks);
-        $tasks = array_values($tasks);
-        $s1 = json_decode($tasks[0]->customdata);
-        $this->assertEquals($source1->id, $s1->id);
-        $s3 = json_decode($tasks[1]->customdata);
-        $this->assertEquals($source3->id, $s3->id);
+        $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user->id]));
+        $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['programid' => $program2->id, 'userid' => $user->id]));
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program3->id]));
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program4->id]));
+        $this->assertTimeCurrent($DB->get_field('tool_muprog_source', 'auxint5', ['id' => $source1->id]));
+        $this->assertTimeCurrent($DB->get_field('tool_muprog_source', 'auxint5', ['id' => $source2->id]));
+        $this->assertNull($DB->get_field('tool_muprog_source', 'auxint5', ['id' => $source3->id]));
+        $this->assertNull($DB->get_field('tool_muprog_source', 'auxint5', ['id' => $source4->id]));
+        $this->assertFalse(\tool_muprog\mutask\extdb_allocations::is_pending((int)$source1->id));
     }
 
-    public function test_sync_asap(): void {
+    public function test_request_allocations_sync(): void {
         global $CFG, $DB;
         $this->preventResetByRollback();
 
@@ -370,13 +371,19 @@ final class extdb_test extends \advanced_testcase {
             'auxint2' => 0,
         ]);
 
-        $this->assertTrue(extdb::sync_asap($source1));
-        $tasks = $DB->get_records('task_adhoc', ['component' => 'tool_muprog']);
-        $this->assertCount(1, $tasks);
+        $this->assertTrue(extdb::request_allocations_sync($source1));
+        $this->assertTrue(\tool_muprog\mutask\extdb_allocations::is_pending((int)$source1->id));
 
-        $this->assertFalse(extdb::sync_asap($source2));
-        $tasks = $DB->get_records('task_adhoc', ['component' => 'tool_muprog']);
-        $this->assertCount(1, $tasks);
+        $this->assertFalse(extdb::request_allocations_sync($source2));
+        $this->assertFalse(\tool_muprog\mutask\extdb_allocations::is_pending((int)$source2->id));
+
+        $result = \tool_muprog\mutask\extdb_allocations::dequeue();
+        $this->assertSame(1, $result->executed);
+        $this->assertSame(0, $result->failed);
+        $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user->id]));
+        $source1 = $DB->get_record('tool_muprog_source', ['id' => $source1->id], '*', MUST_EXIST);
+        $this->assertTimeCurrent($source1->auxint5);
+        $this->assertFalse(\tool_muprog\mutask\extdb_allocations::is_pending((int)$source1->id));
     }
 
     public function test_sync(): void {

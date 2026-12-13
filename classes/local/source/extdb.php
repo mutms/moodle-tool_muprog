@@ -30,8 +30,6 @@ use stdClass;
  * Meaning of aux fields:
  * - auxint1: id from tool_mulib_extdb_query, null means sync is disabled
  * - auxint2: 1 means to archive users that are not present in extdb query anymore, 0 means allocate only
- * - auxint3: is timestamp when adhoc sync task was scheduled, null after sync start
- * - auxint4: is timestamp when last allocation sync started, null after sync completion
  * - auxint5: is timestamp when last allocation sync completed
  *
  * @package    tool_muprog
@@ -39,8 +37,6 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class extdb extends base {
-    /** @var int */
-    public const ADHOC_SYNC_TIMEOUT = 60 * 60 * 1; // It should not take longer than 1 hour to complete the sync.
     /** @var int */
     public const MIN_DATE = 946684800; // Parsed dates older than 2000 are considered invalid.
 
@@ -127,37 +123,40 @@ final class extdb extends base {
     }
 
     /**
-     * Trigger ad-hoc tasks for each program with external allocation.
+     * Sync all external database allocations.
+     *
+     * Called from scheduled task only.
+     *
+     * @param \progress_trace|null $trace
      */
-    public static function cron(): void {
+    public static function cron(?\progress_trace $trace = null): void {
         global $DB;
 
-        $sql = "SELECT s.*
+        $sql = "SELECT s.id
                   FROM {tool_muprog_source} s
                   JOIN {tool_muprog_program} p ON p.id = s.programid AND p.archived = 0 AND p.draft = 0
                   JOIN {tool_mulib_extdb_query} q ON q.id = s.auxint1
-                 WHERE s.type = 'extdb' AND (s.auxint4 IS NULL OR s.auxint4 < :timedout)
+                 WHERE s.type = 'extdb'
               ORDER BY s.id ASC";
-        $params = ['timedout' => time() - self::ADHOC_SYNC_TIMEOUT];
-        $sources = $DB->get_records_sql($sql, $params);
-        foreach ($sources as $source) {
-            self::sync_asap($source);
+        $sourceids = $DB->get_fieldset_sql($sql);
+        foreach ($sourceids as $sourceid) {
+            \tool_muprog\mutask\extdb_allocations::queue((int)$sourceid);
         }
+        \tool_muprog\mutask\extdb_allocations::dequeue(null, $trace);
     }
 
     /**
-     * Allocate users using external database query via ad-hoc task.
+     * Request sync of allocations from external database.
      *
      * @param stdClass $source
-     * @return bool true if task syn created, false if not
+     * @return bool true if requested, false if sync not enabled
      */
-    public static function sync_asap(stdClass $source): bool {
+    public static function request_allocations_sync(stdClass $source): bool {
         if (!$source->auxint1 || $source->type !== self::get_type()) {
             return false;
         }
 
-        $task = \tool_muprog\task\extdb_sync::create_from_source($source);
-        \core\task\manager::queue_adhoc_task($task, false);
+        \core\di::get(\tool_mulib\mutask_requests::class)->process(\tool_muprog\mutask\extdb_allocations::class, (int)$source->id);
 
         return true;
     }
@@ -165,7 +164,7 @@ final class extdb extends base {
     /**
      * Sync allocations now.
      *
-     * NOTE: this must be called from the ad-hoc task only!
+     * NOTE: this must be called from tool_muprog\mutask\extdb_allocations only!
      *
      * @param stdClass $source
      * @return bool success

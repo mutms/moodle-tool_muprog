@@ -28,6 +28,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
   to active catalogue sections, programs visible to cohorts are migrated to draft sections
 - catalogue access is controlled by _tool/mucatalog:browse_ capability,
   _tool/muprog:viewcatalogue_ capability was removed
+- program completion certificates are issued shortly after completion instead of waiting for the hourly cron
 - _publicaccess_ and _cohortids_ were removed from _tool_muprog_get_programs_ web service
 - _publicaccess_ was removed from program export, it is ignored in program upload
 - program management list, program users, approval requests and user programs use the Advanced report builder:

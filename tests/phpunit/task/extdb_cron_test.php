@@ -96,18 +96,18 @@ final class extdb_cron_test extends \advanced_testcase {
         ob_start();
         $this->setCurrentTimeStart();
         $cron->execute();
-        $this->assertSame("source\\extdb::cron\n", ob_get_clean());
+        $output = ob_get_clean();
+        $this->assertStringContainsString("source\\extdb::cron\n", $output);
+        $this->assertStringContainsString('tool_muprog\\mutask\\extdb_allocations item ' . $source1->id, $output);
 
-        $tasks = $DB->get_records('task_adhoc', ['component' => 'tool_muprog']);
-        $this->assertCount(1, $tasks);
-        $task = reset($tasks);
-        $this->assertSame('\tool_muprog\task\extdb_sync', $task->classname);
-        $this->assertSame('1', $task->attemptsavailable);
+        $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user1->id]));
+        $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user2->id]));
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program2->id]));
 
         $source1 = $DB->get_record('tool_muprog_source', ['id' => $source1->id]);
-        $this->assertTimeCurrent($source1->auxint3);
+        $this->assertTimeCurrent($source1->auxint5);
 
         $source2 = $DB->get_record('tool_muprog_source', ['id' => $source2->id]);
-        $this->assertNull($source2->auxint3);
+        $this->assertNull($source2->auxint5);
     }
 }

@@ -140,6 +140,7 @@ Feature: Credits program completion by students tests
 
     When I am on "Course 1" course homepage
     And I follow "Sample page"
+    And I run all ad-hoc tasks
     And I am on the "tool_muprog > My programs" page
     And I follow "Program 000"
     Then I should see "Open" in the "Program status" definition list item
@@ -153,6 +154,7 @@ Feature: Credits program completion by students tests
     And I am on the "tool_muprog > My programs" page
     And I am on "Course 2" course homepage
     And I follow "Sample page"
+    And I run all ad-hoc tasks
     And I am on the "tool_muprog > My programs" page
     And I follow "Program 000"
     Then I should see "Completed" in the "Program status" definition list item
@@ -180,6 +182,7 @@ Feature: Credits program completion by students tests
 
     When I am on "Course 1" course homepage
     And I follow "Sample page"
+    And I run all ad-hoc tasks
     And I am on the "tool_muprog > My programs" page
     And I follow "Program 001"
     Then I should see "Open" in the "Program status" definition list item
@@ -187,6 +190,7 @@ Feature: Credits program completion by students tests
 
     When I am on "Course 2" course homepage
     And I follow "Sample page"
+    And I run all ad-hoc tasks
     And I am on the "tool_muprog > My programs" page
     And I follow "Program 001"
     Then I should see "Completed" in the "Program status" definition list item
@@ -194,6 +198,7 @@ Feature: Credits program completion by students tests
 
     When I am on "Course 3" course homepage
     And I follow "Sample page"
+    And I run all ad-hoc tasks
     And I am on the "tool_muprog > My programs" page
     And I follow "Program 001"
     Then I should see "Completed" in the "Program status" definition list item

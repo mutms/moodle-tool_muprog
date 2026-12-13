@@ -65,7 +65,7 @@ if ($form->is_cancelled()) {
 }
 
 if ($data = $form->get_data()) {
-    $result = tool_muprog\local\source\extdb::sync_asap($source);
+    $result = tool_muprog\local\source\extdb::request_allocations_sync($source);
     if ($result) {
         \core\notification::add(
             get_string('source_extdb_sync_queued', 'tool_muprog'),

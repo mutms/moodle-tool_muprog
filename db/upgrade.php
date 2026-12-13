@@ -360,5 +360,13 @@ function xmldb_tool_muprog_upgrade($oldversion): bool {
         upgrade_plugin_savepoint(true, 2026120653, 'tool', 'muprog');
     }
 
+    if ($oldversion < 2026121253) {
+        // External database allocations are synced by advanced tasks now.
+        $DB->delete_records('task_adhoc', ['classname' => '\\tool_muprog\\task\\extdb_sync']);
+        $DB->execute("UPDATE {tool_muprog_source} SET auxint3 = NULL, auxint4 = NULL WHERE type = 'extdb'");
+
+        upgrade_plugin_savepoint(true, 2026121253, 'tool', 'muprog');
+    }
+
     return true;
 }

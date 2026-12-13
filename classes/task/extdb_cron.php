@@ -48,7 +48,7 @@ class extdb_cron extends \core\task\scheduled_task {
         $trace = new \text_progress_trace();
 
         $trace->output('source\extdb::cron');
-        \tool_muprog\local\source\extdb::cron();
+        \tool_muprog\local\source\extdb::cron($trace);
 
         $trace->finished();
     }

@@ -42,7 +42,7 @@ Feature: External database query program allocation tests
 
     When I click on "Process allocations" "link"
     And I click on "Process allocations" "button" in the "dialog[open]" "css_element"
-    Then I should see "External database allocation ad-hoc task created"
+    Then I should see "Allocation update requested"
 
     When I run all ad-hoc tasks
     And I click on "Users" "link" in the ".secondary-navigation" "css_element"
@@ -60,7 +60,7 @@ Feature: External database query program allocation tests
     And I click on "Update" "button" in the "dialog[open]" "css_element"
     And I click on "Process allocations" "link"
     And I click on "Process allocations" "button" in the "dialog[open]" "css_element"
-    And I should see "External database allocation ad-hoc task created"
+    And I should see "Allocation update requested"
     And I run all ad-hoc tasks
     And I click on "Users" "link" in the ".secondary-navigation" "css_element"
     Then the following should exist in the mureport:
@@ -77,7 +77,7 @@ Feature: External database query program allocation tests
     And I click on "Update" "button" in the "dialog[open]" "css_element"
     And I click on "Process allocations" "link"
     And I click on "Process allocations" "button" in the "dialog[open]" "css_element"
-    And I should see "External database allocation ad-hoc task created"
+    And I should see "Allocation update requested"
     And I run all ad-hoc tasks
     And I click on "Users" "link" in the ".secondary-navigation" "css_element"
     And I remove the "Archived" mureport filter
@@ -95,7 +95,7 @@ Feature: External database query program allocation tests
     And I click on "Update" "button" in the "dialog[open]" "css_element"
     And I click on "Process allocations" "link"
     And I click on "Process allocations" "button" in the "dialog[open]" "css_element"
-    And I should see "External database allocation ad-hoc task created"
+    And I should see "Allocation update requested"
     And I run all ad-hoc tasks
     And I click on "Users" "link" in the ".secondary-navigation" "css_element"
     Then the following should exist in the mureport:
