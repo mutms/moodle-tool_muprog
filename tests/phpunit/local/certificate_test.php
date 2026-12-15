@@ -20,6 +20,7 @@
 
 namespace tool_muprog\phpunit\local;
 
+use tool_mulib\mutask_manager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -289,7 +290,7 @@ final class certificate_test extends \advanced_testcase {
             'expirydaterelative' => 0,
         ]);
         $this->assertSame(["$program1->id/"], $this->get_requests());
-        $result = \tool_muprog\mutask\certificates::dequeue();
+        $result = \core\di::get(mutask_manager::class)->dequeue(\tool_muprog\mutask\certificates::class);
         $this->assertSame(1, $result->executed);
         $this->assertTrue($DB->record_exists('tool_muprog_cert_issue', ['allocationid' => $allocation1->id]));
 
@@ -299,7 +300,7 @@ final class certificate_test extends \advanced_testcase {
         $allocation3->timecompleted = time();
         \tool_muprog\local\source\base::allocation_update($allocation3);
         $this->assertSame(["$program1->id/$user2->id"], $this->get_requests());
-        \tool_muprog\mutask\certificates::dequeue();
+        \core\di::get(mutask_manager::class)->dequeue(\tool_muprog\mutask\certificates::class);
         $this->assertTrue($DB->record_exists('tool_muprog_cert_issue', ['allocationid' => $allocation2->id]));
         $this->assertFalse($DB->record_exists('tool_muprog_cert_issue', ['allocationid' => $allocation3->id]));
         $this->assertSame([], $this->get_requests());

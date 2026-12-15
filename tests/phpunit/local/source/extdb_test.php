@@ -20,6 +20,7 @@
 
 namespace tool_muprog\phpunit\local\source;
 
+use tool_mulib\mutask_manager;
 use tool_muprog\local\program;
 use tool_muprog\local\source\extdb;
 use tool_muprog\local\extdb\query\allocation as query;
@@ -334,7 +335,7 @@ final class extdb_test extends \advanced_testcase {
         $this->assertTimeCurrent($DB->get_field('tool_muprog_source', 'auxint5', ['id' => $source2->id]));
         $this->assertNull($DB->get_field('tool_muprog_source', 'auxint5', ['id' => $source3->id]));
         $this->assertNull($DB->get_field('tool_muprog_source', 'auxint5', ['id' => $source4->id]));
-        $this->assertFalse(\tool_muprog\mutask\extdb_allocations::is_pending((int)$source1->id));
+        $this->assertFalse(\core\di::get(mutask_manager::class)->is_pending(\tool_muprog\mutask\extdb_allocations::class, (int)$source1->id));
     }
 
     public function test_request_allocations_sync(): void {
@@ -372,18 +373,18 @@ final class extdb_test extends \advanced_testcase {
         ]);
 
         $this->assertTrue(extdb::request_allocations_sync($source1));
-        $this->assertTrue(\tool_muprog\mutask\extdb_allocations::is_pending((int)$source1->id));
+        $this->assertTrue(\core\di::get(mutask_manager::class)->is_pending(\tool_muprog\mutask\extdb_allocations::class, (int)$source1->id));
 
         $this->assertFalse(extdb::request_allocations_sync($source2));
-        $this->assertFalse(\tool_muprog\mutask\extdb_allocations::is_pending((int)$source2->id));
+        $this->assertFalse(\core\di::get(mutask_manager::class)->is_pending(\tool_muprog\mutask\extdb_allocations::class, (int)$source2->id));
 
-        $result = \tool_muprog\mutask\extdb_allocations::dequeue();
+        $result = \core\di::get(mutask_manager::class)->dequeue(\tool_muprog\mutask\extdb_allocations::class);
         $this->assertSame(1, $result->executed);
         $this->assertSame(0, $result->failed);
         $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user->id]));
         $source1 = $DB->get_record('tool_muprog_source', ['id' => $source1->id], '*', MUST_EXIST);
         $this->assertTimeCurrent($source1->auxint5);
-        $this->assertFalse(\tool_muprog\mutask\extdb_allocations::is_pending((int)$source1->id));
+        $this->assertFalse(\core\di::get(mutask_manager::class)->is_pending(\tool_muprog\mutask\extdb_allocations::class, (int)$source1->id));
     }
 
     public function test_sync(): void {

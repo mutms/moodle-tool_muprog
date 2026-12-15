@@ -211,7 +211,8 @@ final class certificate {
      * @param int|null $userid null means all users
      */
     public static function request_certificates_sync(int $programid, ?int $userid): void {
-        \core\di::get(\tool_mulib\mutask_requests::class)->process(\tool_muprog\mutask\certificates::class, $programid, $userid);
+        $manager = \core\di::get(\tool_mulib\mutask_manager::class);
+        $manager->process_idempotent(\tool_muprog\mutask\certificates::class, $programid, $userid);
     }
 
     /**
@@ -298,10 +299,11 @@ final class certificate {
                  WHERE p.archived = 0 AND ci.id IS NULL
               ORDER BY p.id ASC";
         $programids = $DB->get_fieldset_sql($sql, ['now' => time()]);
+        $manager = \core\di::get(\tool_mulib\mutask_manager::class);
         foreach ($programids as $programid) {
-            \tool_muprog\mutask\certificates::queue((int)$programid);
+            $manager->queue_idempotent(\tool_muprog\mutask\certificates::class, (int)$programid);
         }
-        \tool_muprog\mutask\certificates::dequeue(null, $trace);
+        $manager->dequeue(\tool_muprog\mutask\certificates::class, null, $trace);
 
         $sql = "SELECT i.id
                   FROM {tool_certificate_issues} i

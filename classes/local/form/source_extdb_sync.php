@@ -40,7 +40,8 @@ final class source_extdb_sync extends form {
 
         $this->add(new info('query', get_string('extdb_query', 'tool_mulib'), null, info::PLAIN));
 
-        if (\tool_muprog\mutask\extdb_allocations::is_pending((int)$source->id)) {
+        $manager = \core\di::get(\tool_mulib\mutask_manager::class);
+        if ($manager->is_pending(\tool_muprog\mutask\extdb_allocations::class, (int)$source->id)) {
             $this->add(new info('pendingsync', get_string('source_extdb_pendingsync', 'tool_muprog'), get_string('yes')));
         }
 

@@ -139,10 +139,11 @@ final class extdb extends base {
                  WHERE s.type = 'extdb'
               ORDER BY s.id ASC";
         $sourceids = $DB->get_fieldset_sql($sql);
+        $manager = \core\di::get(\tool_mulib\mutask_manager::class);
         foreach ($sourceids as $sourceid) {
-            \tool_muprog\mutask\extdb_allocations::queue((int)$sourceid);
+            $manager->queue_idempotent(\tool_muprog\mutask\extdb_allocations::class, (int)$sourceid);
         }
-        \tool_muprog\mutask\extdb_allocations::dequeue(null, $trace);
+        $manager->dequeue(\tool_muprog\mutask\extdb_allocations::class, null, $trace);
     }
 
     /**
@@ -156,7 +157,7 @@ final class extdb extends base {
             return false;
         }
 
-        \core\di::get(\tool_mulib\mutask_requests::class)->process(\tool_muprog\mutask\extdb_allocations::class, (int)$source->id);
+        \core\di::get(\tool_mulib\mutask_manager::class)->process_idempotent(\tool_muprog\mutask\extdb_allocations::class, (int)$source->id);
 
         return true;
     }
